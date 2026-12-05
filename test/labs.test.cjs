@@ -17,6 +17,7 @@ for (const filename of fs.readdirSync(labsDir).filter(name => name.endsWith(".js
       }
       const result = lab.evaluate(sample.values);
       assert.equal(result.allow, sample.allow);
+      if (sample.outcome !== undefined) assert.equal(result.outcome, sample.outcome);
       assert.equal(result.steps.every(step => step.status === "pass"), sample.allow);
       assert.ok(sample.allow || result.steps.some(step => step.status === "fail"));
     });

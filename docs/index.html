@@ -3,9 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="动手检验文档授权、制品发布和审计日志中的安全规则。">
+  <meta name="description" content="通过身份生命周期、MCP 代理授权、密钥轮换和账号安全态势实验，检验数据平台的安全决策。">
   <title>Security Explorer</title>
   <link rel="stylesheet" href="site.css">
+  <script defer src="labs/identity.js"></script>
+  <script defer src="labs/agent.js"></script>
+  <script defer src="labs/keys.js"></script>
+  <script defer src="labs/posture.js"></script>
   <script defer src="labs/access.js"></script>
   <script defer src="labs/release.js"></script>
   <script defer src="labs/audit.js"></script>
@@ -14,7 +18,7 @@
 <body>
   <header class="top">
     <div class="top-inner">
-      <a class="brand" href="#access" lang="en"><i class="mark" aria-hidden="true"></i>Security Explorer</a>
+      <a class="brand" href="#identity" lang="en"><i class="mark" aria-hidden="true"></i>Security Explorer</a>
       <div class="links">
         <button id="locale" type="button" lang="en">English</button>
         <a href="https://github.com/shawnwang95/security-explorer" lang="en">GitHub <span aria-hidden="true">↗</span></a>
@@ -22,9 +26,9 @@
     </div>
   </header>
   <main>
-    <nav id="labs" aria-label="选择实验"></nav>
+    <nav id="labs" aria-label="数据平台安全实验"></nav>
     <section class="intro">
-      <h1 id="question"></h1>
+      <h1 id="question" tabindex="-1"></h1>
       <p id="context"></p>
     </section>
     <div class="workbench">
@@ -34,6 +38,7 @@
         <div class="exercise">
           <h3 id="try-title"></h3>
           <p id="try-text"></p>
+          <a id="code-exercise" hidden></a>
         </div>
       </section>
       <section class="output">
@@ -58,7 +63,14 @@
       <p id="suite-result" role="status" aria-live="polite"></p>
     </section>
   </main>
-  <footer><span id="ref-label"></span> <a id="ref"></a></footer>
+  <footer>
+    <p><span id="ref-label"></span> <a id="ref"></a></p>
+    <p class="reading-link"><a id="engineering-reading" href="https://github.com/shawnwang95/security-explorer/blob/main/reading/snowflake.md"></a></p>
+    <nav aria-labelledby="foundation-title" class="foundations">
+      <h2 id="foundation-title"></h2>
+      <div id="foundation-labs"></div>
+    </nav>
+  </footer>
   <noscript>请启用 JavaScript 以运行实验。 Enable JavaScript to run the labs.</noscript>
 </body>
 </html>

@@ -4,6 +4,11 @@
   const values = {};
   const suites = {};
   for (const [id, lab] of Object.entries(labs)) values[id] = { ...lab.defaults };
+  const exercises = {
+    identity: { file: "replay_identity.py", label: ["用 Python 重放身份事件 ↗", "Replay identity events in Python ↗"] },
+    posture: { file: "posture.sql", label: ["运行 SQL 检测器 ↗", "Run the SQL detector ↗"] }
+  };
+  const postureTones = { healthy: "positive", finding: "negative", unknown: "caution", out_of_scope: "neutral" };
 
   let english = false;
   try { english = localStorage.getItem("security-explorer.language") === "en"; } catch {}
@@ -11,7 +16,7 @@
   const statuses = { pass: ["通过", "Passed"], fail: ["未通过", "Failed"], skip: ["已跳过", "Skipped"] };
   const current = () => {
     const id = location.hash.slice(1);
-    return Object.hasOwn(labs, id) ? id : "access";
+    return Object.hasOwn(labs, id) ? id : "identity";
   };
 
   function element(tag, content) {
@@ -27,15 +32,21 @@
     const verdict = byId("verdict");
     verdict.textContent = translate(result.verdict);
     verdict.dataset.allow = result.allow;
+    verdict.dataset.tone = id === "posture" ? postureTones[result.outcome] : result.allow ? "positive" : "negative";
+    const traceRoot = byId("trace");
+    traceRoot.classList.toggle("detector-trace", id === "posture");
+    const stepStatuses = id === "posture"
+      ? { pass: ["条件成立", "Condition met"], fail: ["条件不成立", "Condition unmet"], skip: statuses.skip }
+      : statuses;
     const trace = result.steps.map(step => {
       const item = element("li");
       item.dataset.status = step.status;
-      const status = element("span", translate(statuses[step.status]) + " · ");
+      const status = element("span", translate(stepStatuses[step.status]) + " · ");
       status.className = "visually-hidden";
       item.append(status, element("strong", translate(step.label)), element("p", translate(step.detail)));
       return item;
     });
-    byId("trace").replaceChildren(...trace);
+    traceRoot.replaceChildren(...trace);
     byId("evidence").textContent = result.evidence;
     Array.from(byId("case-list").children).forEach((button, index) => {
       const sample = lab.cases[index];
@@ -69,16 +80,16 @@
       "trace-title": ["决策过程", "Decision trace"], "evidence-title": ["查看判定记录", "Inspect the record"],
       "cases-title": ["回归用例", "Regression cases"], run: ["运行全部用例", "Run all cases"],
       "cases-hint": ["选择一个用例载入它的输入条件。", "Select a case to load its inputs."],
-      "ref-label": ["延伸阅读", "Further reading"]
+      "ref-label": ["延伸阅读", "Further reading"], "foundation-title": ["基础实验", "Foundations"],
+      "engineering-reading": ["Snowflake 工程阅读", "Snowflake engineering reading"]
     };
     for (const [key, pair] of Object.entries(copy)) byId(key).textContent = translate(pair);
     byId("locale").textContent = english ? "中文" : "English";
     byId("locale").lang = english ? "zh-CN" : "en";
 
-    const nav = byId("labs");
-    nav.setAttribute("aria-label", translate(["选择实验", "Choose a lab"]));
-    for (const link of nav.children) {
-      link.lastChild.textContent = translate(labs[link.hash.slice(1)].title);
+    byId("labs").setAttribute("aria-label", translate(["数据平台安全实验", "Data platform security labs"]));
+    for (const link of document.querySelectorAll("#labs a, #foundation-labs a")) {
+      link.textContent = translate(labs[link.hash.slice(1)].title);
       if (link.hash === "#" + id) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     }
@@ -110,18 +121,29 @@
     byId("case-list").replaceChildren(...buttons);
     byId("ref").textContent = lab.source.label + " ↗";
     byId("ref").href = lab.source.url;
+    const exercise = exercises[id];
+    const exerciseLink = byId("code-exercise");
+    exerciseLink.hidden = !exercise;
+    if (exercise) {
+      exerciseLink.textContent = translate(exercise.label);
+      exerciseLink.href = "https://github.com/shawnwang95/security-explorer/blob/main/exercises/" + exercise.file;
+    } else {
+      exerciseLink.removeAttribute("href");
+      exerciseLink.textContent = "";
+    }
     renderResults();
     renderSuite();
   }
 
-  for (const [id, lab] of Object.entries(labs)) {
-    const link = element("a");
-    link.href = "#" + id;
-    const icon = element("i");
-    icon.className = "nav-icon icon-" + id;
-    icon.setAttribute("aria-hidden", "true");
-    link.append(icon, element("span", translate(lab.title)));
-    byId("labs").append(link);
+  for (const [parent, items] of [
+    ["labs", ["identity", "agent", "keys", "posture"]],
+    ["foundation-labs", ["access", "release", "audit"]]
+  ]) {
+    for (const id of items) {
+      const link = element("a");
+      link.href = "#" + id;
+      byId(parent).append(link);
+    }
   }
   byId("locale").addEventListener("click", () => {
     english = !english;
@@ -131,9 +153,16 @@
   byId("run").addEventListener("click", () => {
     const id = current();
     const lab = labs[id];
-    suites[id] = lab.cases.filter(sample => lab.evaluate(sample.values).allow !== sample.allow);
+    suites[id] = lab.cases.filter(sample => {
+      const result = lab.evaluate(sample.values);
+      return result.allow !== sample.allow || (sample.outcome !== undefined && result.outcome !== sample.outcome);
+    });
     renderSuite();
   });
-  window.addEventListener("hashchange", renderLab);
+  window.addEventListener("hashchange", () => {
+    renderLab();
+    byId("question").focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  });
   renderLab();
 })();
