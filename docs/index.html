@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="动手检验文档授权、制品发布和审计日志中的安全规则。">
+  <title>Security Explorer</title>
+  <link rel="stylesheet" href="site.css">
+  <script defer src="labs/access.js"></script>
+  <script defer src="labs/release.js"></script>
+  <script defer src="labs/audit.js"></script>
+  <script defer src="site.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#access" lang="en"><i class="mark" aria-hidden="true"></i>Security Explorer</a>
+      <div class="links">
+        <button id="locale" type="button" lang="en">English</button>
+        <a href="https://github.com/shawnwang95/security-explorer" lang="en">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <nav id="labs" aria-label="选择实验"></nav>
+    <section class="intro">
+      <h1 id="question"></h1>
+      <p id="context"></p>
+    </section>
+    <div class="workbench">
+      <section class="inputs">
+        <h2 id="conditions"></h2>
+        <div id="fields"></div>
+        <div class="exercise">
+          <h3 id="try-title"></h3>
+          <p id="try-text"></p>
+        </div>
+      </section>
+      <section class="output">
+        <div class="output-head">
+          <h2 id="trace-title"></h2>
+          <span id="verdict" role="status" aria-live="polite"></span>
+        </div>
+        <ol id="trace"></ol>
+        <details id="evidence-box">
+          <summary id="evidence-title"></summary>
+          <pre id="evidence" tabindex="0"></pre>
+        </details>
+      </section>
+    </div>
+    <section class="regressions">
+      <div class="case-heading">
+        <h2 id="cases-title"></h2>
+        <button type="button" id="run"></button>
+      </div>
+      <p id="cases-hint"></p>
+      <div id="case-list"></div>
+      <p id="suite-result" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer><span id="ref-label"></span> <a id="ref"></a></footer>
+  <noscript>请启用 JavaScript 以运行实验。 Enable JavaScript to run the labs.</noscript>
+</body>
+</html>
