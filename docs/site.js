@@ -15,8 +15,8 @@
   const translate = pair => pair[english ? 1 : 0];
   const statuses = { pass: ["通过", "Passed"], fail: ["未通过", "Failed"], skip: ["已跳过", "Skipped"] };
   const current = () => {
-    const id = location.hash.slice(1);
-    return Object.hasOwn(labs, id) ? id : "identity";
+    const id = location.hash.slice(1).split("/")[0];
+    return Object.hasOwn(labs, id) ? id : "briefing";
   };
 
   function element(tag, content) {
@@ -29,6 +29,15 @@
     const id = current();
     const lab = labs[id];
     const result = lab.evaluate(values[id]);
+    window.renderLabDiagram({
+      id, lab, values: values[id], result, translate,
+      study: location.hash === "#" + id + "/design",
+      setValue(key, value) {
+        values[id][key] = value;
+        byId("fields").querySelector('[name="' + key + '"]').value = value;
+        renderResults();
+      }
+    });
     const verdict = byId("verdict");
     verdict.textContent = translate(result.verdict);
     verdict.dataset.allow = result.allow;
@@ -73,9 +82,11 @@
     const id = current();
     const lab = labs[id];
     document.documentElement.lang = english ? "en" : "zh-CN";
-    document.title = translate(lab.title) + " · Security Explorer";
+    const briefing = id === "briefing";
+    byId("briefing").hidden = !briefing;
+    byId("lab-page").hidden = briefing;
+    document.title = (briefing ? translate(["技术 HR 初筛", "Technical HR screen"]) : translate(lab.title)) + " · Security Explorer";
     const copy = {
-      question: lab.question, context: lab.context, "try-text": lab.exercise,
       conditions: ["输入条件", "Inputs"], "try-title": ["动手试试", "Try it"],
       "trace-title": ["决策过程", "Decision trace"], "evidence-title": ["查看判定记录", "Inspect the record"],
       "cases-title": ["回归用例", "Regression cases"], run: ["运行全部用例", "Run all cases"],
@@ -94,6 +105,15 @@
       else link.removeAttribute("aria-current");
     }
 
+    if (briefing) {
+      byId("brief-link").setAttribute("aria-current", "page");
+      window.renderBriefing(translate);
+      return;
+    }
+    byId("brief-link").removeAttribute("aria-current");
+    byId("question").textContent = translate(lab.question);
+    byId("context").textContent = translate(lab.context);
+    byId("try-text").textContent = translate(lab.exercise);
     const fields = lab.controls.map(control => {
       const label = element("label", translate(control.label));
       const select = element("select");
@@ -159,10 +179,13 @@
     });
     renderSuite();
   });
-  window.addEventListener("hashchange", () => {
+  window.addEventListener("hashchange", event => {
+    const previous = new URL(event.oldURL).hash.slice(1).split("/")[0];
     renderLab();
-    byId("question").focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    if (previous !== current()) {
+      byId(current() === "briefing" ? "briefing-title" : "question").focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
   });
   renderLab();
 })();

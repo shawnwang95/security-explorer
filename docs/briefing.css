@@ -1,0 +1,39 @@
+#briefing { max-width: 990px; padding-bottom: 40px; overflow-wrap: anywhere; }
+.brief-intro { padding: clamp(25px, 3.5vw, 48px) 0 clamp(20px, 2.5vw, 32px); }
+.brief-intro h1 { margin: 0 0 9px; }
+.brief-intro a, .brief-links a { color: var(--forest); font-weight: 650; font-size: .88rem; }
+.brief-intro p { color: var(--ink); font-size: 1.01rem; max-width: 79ch; margin-top: 14px; }
+.brief-section { padding: 22px 0; border-top: 1px solid var(--line); }
+.brief-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.brief-heading h2 { font-size: clamp(1.12rem, 2.2vw, 1.42rem); line-height: 1.35; }
+.brief-time { flex: none; color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
+.brief-facts { margin: 10px 0; }
+.brief-facts > div { display: grid; grid-template-columns: minmax(105px, .28fr) minmax(0, 1fr); column-gap: 22px; padding: 8px 0; }
+.brief-facts dt { color: var(--ink); font-weight: 650; font-size: .9rem; }
+.brief-facts dd, .brief-lede, .brief-reveal p { color: var(--muted); font-size: .92rem; margin: 0; }
+.brief-lede { margin: 9px 0 14px; max-width: 80ch; }
+.brief-section details { background: #fff; border: 1px solid var(--line); border-radius: 6px; margin-top: 7px; }
+.brief-section details[open] { border-color: #9bb19c; }
+.brief-section summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 11px 14px; color: var(--ink); font-size: .93rem; font-weight: 600;
+  border-radius: 6px; list-style: none;
+}
+.brief-section summary::-webkit-details-marker { display: none; }
+.brief-section summary::after { content: "+"; flex: none; font: 500 1.1rem/1 system-ui; color: var(--forest); }
+.brief-section details[open] > summary::after { content: "−"; }
+.brief-section summary:hover { background: #eff3eb; }
+.brief-topic-heading { display: grid; gap: 1px; }
+.brief-topic-heading span { color: var(--muted); font-weight: 450; }
+.brief-reveal { padding: 0 14px 14px; }
+.brief-reveal p + p { margin-top: 7px; }
+.brief-links { display: flex; flex-wrap: wrap; gap: 5px 19px; margin-top: 9px; }
+.brief-reveal h3 { color: var(--muted); font-size: .79rem; font-weight: 650; }
+.brief-reveal blockquote { margin: 6px 0 10px; padding: 5px 13px; border-left: 3px solid #a0b697; font-size: .95rem; }
+.brief-reveal .brief-facts { margin-bottom: 0; }
+@media (max-width: 580px) {
+  .brief-facts > div { grid-template-columns: 1fr; gap: 2px; }
+  .brief-heading { align-items: start; }
+  .brief-section summary { padding: 10px 11px; gap: 10px; }
+  .brief-reveal { padding: 0 11px 12px; }
+}

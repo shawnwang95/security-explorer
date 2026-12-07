@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="通过身份生命周期、MCP 代理授权、密钥轮换和账号安全态势实验，检验数据平台的安全决策。">
+  <meta name="description" content="通过身份同步、代理授权、密钥轮换和账号安全态势实验，检验数据平台的安全决策。">
   <title>Security Explorer</title>
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="diagram.css">
+  <link rel="stylesheet" href="briefing.css">
   <script defer src="labs/identity.js"></script>
   <script defer src="labs/agent.js"></script>
   <script defer src="labs/keys.js"></script>
@@ -13,64 +15,107 @@
   <script defer src="labs/access.js"></script>
   <script defer src="labs/release.js"></script>
   <script defer src="labs/audit.js"></script>
+  <script defer src="diagrams/identity-agent.js"></script>
+  <script defer src="diagrams/keys-posture.js"></script>
+  <script defer src="diagram.js"></script>
+  <script defer src="briefing.js"></script>
   <script defer src="site.js"></script>
+  <script defer src="sidebar.js"></script>
 </head>
 <body>
-  <header class="top">
-    <div class="top-inner">
-      <a class="brand" href="#identity" lang="en"><i class="mark" aria-hidden="true"></i>Security Explorer</a>
-      <div class="links">
-        <button id="locale" type="button" lang="en">English</button>
-        <a href="https://github.com/shawnwang95/security-explorer" lang="en">GitHub <span aria-hidden="true">↗</span></a>
+  <button id="skip-content" type="button" class="skip-link">跳至当前内容</button>
+  <aside id="sidebar" aria-label="实验导航">
+    <div class="sidebar-head">
+      <a class="brand" href="#briefing" lang="en"><i class="mark" aria-hidden="true"></i>Security Explorer</a>
+      <button type="button" class="drawer-close" id="close-nav" aria-label="关闭导航"><span aria-hidden="true">×</span></button>
+    </div>
+    <div class="sidebar-body">
+      <div class="brief-nav lab-links"><a id="brief-link" href="#briefing">技术 HR 初筛</a></div>
+      <section class="nav-group">
+        <h2 id="core-title">核心实验</h2>
+        <nav id="labs" class="lab-links" aria-label="数据平台安全实验"></nav>
+      </section>
+      <nav class="nav-group" aria-labelledby="foundation-title">
+        <h2 id="foundation-title">基础实验</h2>
+        <div id="foundation-labs" class="lab-links"></div>
+      </nav>
+      <div class="sidebar-reading">
+        <a id="engineering-reading" href="https://github.com/shawnwang95/security-explorer/blob/main/reading/snowflake.md">Snowflake 工程阅读</a>
       </div>
     </div>
-  </header>
-  <main>
-    <nav id="labs" aria-label="数据平台安全实验"></nav>
-    <section class="intro">
-      <h1 id="question" tabindex="-1"></h1>
-      <p id="context"></p>
-    </section>
-    <div class="workbench">
-      <section class="inputs">
-        <h2 id="conditions"></h2>
-        <div id="fields"></div>
-        <div class="exercise">
-          <h3 id="try-title"></h3>
-          <p id="try-text"></p>
-          <a id="code-exercise" hidden></a>
+  </aside>
+  <div id="scrim" hidden></div>
+  <div id="content-shell">
+    <header class="top">
+      <div class="top-inner">
+        <button type="button" id="open-nav" aria-controls="sidebar" aria-expanded="false" aria-label="打开实验导航">
+          <i class="menu-icon" aria-hidden="true"></i>
+        </button>
+        <div class="location" aria-hidden="true"><span id="location-group"></span><i></i><span id="location-lab"></span></div>
+        <div class="links">
+          <button id="locale" type="button" lang="en">English</button>
+          <a href="https://github.com/shawnwang95/security-explorer" lang="en">GitHub <span aria-hidden="true">↗</span></a>
         </div>
-      </section>
-      <section class="output">
-        <div class="output-head">
-          <h2 id="trace-title"></h2>
-          <span id="verdict" role="status" aria-live="polite"></span>
-        </div>
-        <ol id="trace"></ol>
-        <details id="evidence-box">
-          <summary id="evidence-title"></summary>
-          <pre id="evidence" tabindex="0"></pre>
-        </details>
-      </section>
-    </div>
-    <section class="regressions">
-      <div class="case-heading">
-        <h2 id="cases-title"></h2>
-        <button type="button" id="run"></button>
       </div>
-      <p id="cases-hint"></p>
-      <div id="case-list"></div>
-      <p id="suite-result" role="status" aria-live="polite"></p>
-    </section>
-  </main>
-  <footer>
-    <p><span id="ref-label"></span> <a id="ref"></a></p>
-    <p class="reading-link"><a id="engineering-reading" href="https://github.com/shawnwang95/security-explorer/blob/main/reading/snowflake.md"></a></p>
-    <nav aria-labelledby="foundation-title" class="foundations">
-      <h2 id="foundation-title"></h2>
-      <div id="foundation-labs"></div>
-    </nav>
-  </footer>
+    </header>
+    <main>
+      <section id="briefing" hidden></section>
+      <div id="lab-page">
+        <section class="intro">
+          <h1 id="question" tabindex="-1"></h1>
+          <p id="context"></p>
+          <details id="topic-guide">
+            <summary id="guide-heading">为什么是这四类？</summary>
+            <div class="guide-body">
+              <p id="guide-intro"></p>
+              <dl>
+                <div><dt id="guide-identity-title"></dt><dd id="guide-identity"></dd></div>
+                <div><dt id="guide-agent-title"></dt><dd id="guide-agent"></dd></div>
+                <div><dt id="guide-keys-title"></dt><dd id="guide-keys"></dd></div>
+                <div><dt id="guide-posture-title"></dt><dd id="guide-posture"></dd></div>
+              </dl>
+              <a id="role-link" href="https://jobs.ashbyhq.com/snowflake/5f731aa9-26a6-4760-8941-9f4aff96864d"></a>
+            </div>
+          </details>
+        </section>
+        <section id="lab-diagram" aria-label="交互图解"></section>
+        <div class="workbench">
+          <section class="inputs">
+            <h2 id="conditions"></h2>
+            <div id="fields"></div>
+            <div class="exercise">
+              <h3 id="try-title"></h3>
+              <p id="try-text"></p>
+              <a id="code-exercise" hidden></a>
+            </div>
+          </section>
+          <section class="output">
+            <div class="output-head">
+              <h2 id="trace-title"></h2>
+              <span id="verdict" role="status" aria-live="polite"></span>
+            </div>
+            <ol id="trace"></ol>
+            <details id="evidence-box">
+              <summary id="evidence-title"></summary>
+              <pre id="evidence" tabindex="0"></pre>
+            </details>
+          </section>
+        </div>
+        <section class="regressions">
+          <div class="case-heading">
+            <h2 id="cases-title"></h2>
+            <button type="button" id="run"></button>
+          </div>
+          <p id="cases-hint"></p>
+          <div id="case-list"></div>
+          <p id="suite-result" role="status" aria-live="polite"></p>
+        </section>
+        <footer class="lab-footer">
+          <p><span id="ref-label"></span> <a id="ref"></a></p>
+        </footer>
+      </div>
+    </main>
+  </div>
   <noscript>请启用 JavaScript 以运行实验。 Enable JavaScript to run the labs.</noscript>
 </body>
 </html>

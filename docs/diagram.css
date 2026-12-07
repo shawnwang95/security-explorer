@@ -1,0 +1,69 @@
+#lab-diagram {
+  --wire-active: #26715c;
+  --wire-blocked: #a04c39;
+  --wire-warning: #986813;
+  --wire-idle: #9ba8a0;
+  --wire-study: #4c697d;
+  padding: clamp(14px, 2vw, 23px);
+  margin: 0 0 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+}
+.diagram-heading, .diagram-modes { display: flex; align-items: center; }
+.diagram-heading { justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.diagram-heading h2 { font-size: 1.18rem; }
+.diagram-hint, .diagram-info p { font-size: .87rem; color: var(--muted); }
+.diagram-hint { margin: 6px 0 14px; }
+.diagram-modes { border: 1px solid #c6d1c7; padding: 3px; border-radius: 6px; background: #f6f8f4; }
+.diagram-modes button { border: 0; border-radius: 4px; padding: 5px 10px; font-size: .78rem; background: transparent; }
+.diagram-modes button[aria-pressed=true] { background: #25483c; color: white; }
+.diagram-board {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(6, minmax(0,1fr));
+  row-gap: 27px; padding: 22px 8px; align-items: center; border-radius: 7px;
+  background-color: #f4f7f2; background-image: radial-gradient(#ccd8cd .8px,transparent .9px); background-size: 15px 15px;
+}
+.diagram-wires { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.wire { fill: none; stroke-width: 1.7px; stroke-linejoin: round; }
+.wire[data-tone=active] { stroke: var(--wire-active); }
+.wire[data-tone=blocked] { stroke: var(--wire-blocked); }
+.wire[data-tone=warning] { stroke: var(--wire-warning); }
+.wire[data-tone=idle] { stroke: var(--wire-idle); stroke-dasharray: 4 4; }
+.wire[data-tone=study] { stroke: var(--wire-study); }
+.diagram-node {
+  min-width: 0; width: min(calc(100% - 22px), 176px); justify-self: center; padding: 8px;
+  border: 1px solid var(--node-stroke); border-radius: 6px; color: #233d32; background: var(--node-fill);
+  position: relative; text-align: center; line-height: 1.23;
+}
+.diagram-node[data-tone=active] { --node-fill:#f2faf2; --node-stroke:#7ba28a; --node-accent:#216044; }
+.diagram-node[data-tone=blocked] { --node-fill:#fff4ef; --node-stroke:#c68d7e; --node-accent:#8c3a27; }
+.diagram-node[data-tone=warning] { --node-fill:#fff9e9; --node-stroke:#c6aa65; --node-accent:#805a12; }
+.diagram-node[data-tone=idle] { --node-fill:#f9faf7; --node-stroke:#b8c2b9; --node-accent:#56645b; }
+.diagram-node[data-tone=study] { --node-fill:#f7faff; --node-stroke:#a1b3c2; --node-accent:#35556e; }
+.diagram-node[aria-pressed=true] { outline: 2px solid var(--node-accent); outline-offset: 2px; }
+.diagram-node:hover { border-color: var(--node-accent); }
+.diagram-node:focus-visible { outline: 3px solid #9a6817; outline-offset: 3px; }
+.diagram-name { display: flex; align-items: baseline; justify-content: center; gap: 4px; font-size: .9rem; }
+.node-sign { color: var(--node-accent); font: 700 .82rem/1 system-ui; }
+.diagram-value { display: block; margin-top: 4px; font-size: .77rem; overflow-wrap: anywhere; }
+.diagram-inspector { display: flex; align-items: center; gap: 14px; margin-top: 14px; flex-wrap: wrap; }
+.diagram-info { flex: 1 1 220px; }
+.diagram-info h3, .diagram-field { font-size: .85rem; }
+.diagram-field { display: grid; gap: 4px; max-width: 100%; font-weight: 600; }
+.diagram-field select { font-size: .85rem; }
+.diagram-flows { list-style: none; padding: 0; margin: 6px 0 0; font-size: .79rem; color: #36556b; }
+.diagram-flows li + li { margin-top: 2px; }
+@media (max-width: 550px) {
+  .diagram-board { padding: 18px 1px; row-gap: 25px; }
+  .diagram-node { width: calc(100% - 13px); padding: 7px 3px; }
+  .diagram-name { font-size: .76rem; gap: 2px; overflow-wrap: anywhere; }
+  .diagram-value { font-size: .7rem; }
+  .diagram-field { width: 100%; }
+}
+.wire[data-tone=study]:not(.related-wire) { opacity: .55; }
+.related-wire { stroke-width: 2.4px; }
+.wire-caption {
+  font: 500 11px/1 system-ui, sans-serif; fill: #375363;
+  paint-order: stroke; stroke: #f4f7f2; stroke-width: 3px; stroke-linejoin: round;
+}
