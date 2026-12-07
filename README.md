@@ -17,7 +17,7 @@ Snowflake 的 Identity, Data Security and Trust 职位把身份系统、受控�
 
 在四个主实验里，点选「决策流程」的节点可以修改条件，看到哪条路径生效。「系统设计」展示参考架构，点选组件能查看它接收和发出的数据，以及失败时如何处理。可以先比较[跨区域撤权](https://shawnwang95.github.io/security-explorer/#identity/design)和[异步安全检测](https://shawnwang95.github.io/security-explorer/#posture/design)的传播延迟。
 
-每个实验都能修改条件、检查决策过程和运行回归用例。直接用浏览器打开 [docs/index.html](docs/index.html) 即可离线使用，中英文共用同一组输入。基础练习还有[文档授权](https://shawnwang95.github.io/security-explorer/#access)、[制品发布](https://shawnwang95.github.io/security-explorer/#release)和[审计日志](https://shawnwang95.github.io/security-explorer/#audit)。
+每个实验都能修改条件、检查决策过程和运行回归用例。在仓库根目录运行 `python3 scripts/preview.py`，即可在 [localhost:8000](http://localhost:8000/) 预览修改。也可以直接打开 [docs/index.html](docs/index.html) 离线使用，中英文共用同一组输入。基础练习还有[文档授权](https://shawnwang95.github.io/security-explorer/#access)、[制品发布](https://shawnwang95.github.io/security-explorer/#release)和[审计日志](https://shawnwang95.github.io/security-explorer/#audit)。
 
 ## 看实际产品怎样解决这些问题
 
