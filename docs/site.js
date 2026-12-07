@@ -89,8 +89,8 @@
     const copy = {
       conditions: ["输入条件", "Inputs"], "try-title": ["动手试试", "Try it"],
       "trace-title": ["决策过程", "Decision trace"], "evidence-title": ["查看判定记录", "Inspect the record"],
-      "cases-title": ["回归用例", "Regression cases"], run: ["运行全部用例", "Run all cases"],
-      "cases-hint": ["选择一个用例载入它的输入条件。", "Select a case to load its inputs."],
+      "cases-title": ["验证安全规则", "Test the policy"], run: ["运行全部用例", "Run all cases"],
+      "cases-hint": ["每个用例都有固定的输入和预期结果。点选用例查看判定过程。修改规则后，运行全部用例，检查原先通过的测试是否仍然通过。", "Each case has inputs and an expected decision. Select one to inspect the decision. After changing a rule, run all cases to check for regressions."],
       "ref-label": ["延伸阅读", "Further reading"], "foundation-title": ["基础实验", "Foundations"],
       "engineering-reading": ["Snowflake 工程阅读", "Snowflake engineering reading"]
     };
@@ -165,10 +165,51 @@
       byId(parent).append(link);
     }
   }
+  // Both translations render the same reading blocks in the same order. Anchor
+  // to a block because translated paragraphs can wrap to different heights.
+  function rememberReadingPosition() {
+    const y = window.scrollY;
+    if (y <= 0) return () => window.scrollTo(0, 0);
+    if (y + window.innerHeight >= document.documentElement.scrollHeight - 1) {
+      return () => window.scrollTo(0, document.documentElement.scrollHeight);
+    }
+
+    const page = byId(current() === "briefing" ? "briefing" : "lab-page");
+    const readingBlocks = "h1, h2, h3, p, summary, dt, dd, blockquote, label, pre, .diagram-board, #case-list";
+    const boundary = document.querySelector(".top").getBoundingClientRect().bottom;
+    let nearest = Infinity;
+    let index = -1;
+    let offset = 0;
+    let fractionRead = 0;
+    page.querySelectorAll(readingBlocks).forEach((block, i) => {
+      if (block.closest("details:not([open])") && !block.matches("summary")) return;
+      const rect = block.getBoundingClientRect();
+      if (!rect.height || rect.bottom <= boundary || rect.top >= window.innerHeight) return;
+      const gap = Math.max(0, rect.top - boundary);
+      if (gap < nearest) {
+        nearest = gap;
+        index = i;
+        offset = Math.max(0, rect.top - boundary);
+        fractionRead = Math.max(0, boundary - rect.top) / rect.height;
+      }
+    });
+
+    return () => {
+      const block = page.querySelectorAll(readingBlocks)[index];
+      if (!block) { window.scrollTo(0, y); return; }
+      const headerBottom = document.querySelector(".top").getBoundingClientRect().bottom;
+      const rect = block.getBoundingClientRect();
+      window.scrollBy(0, rect.top + fractionRead * rect.height - headerBottom - offset);
+    };
+  }
+
   byId("locale").addEventListener("click", () => {
+    const restorePosition = rememberReadingPosition();
     english = !english;
     try { localStorage.setItem("security-explorer.language", english ? "en" : "zh"); } catch {}
     renderLab();
+    // The sidebar and the expanded topic guide translate in a mutation observer.
+    queueMicrotask(restorePosition);
   });
   byId("run").addEventListener("click", () => {
     const id = current();
