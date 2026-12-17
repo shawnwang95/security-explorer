@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Security Explorer</title>
+  <link rel="stylesheet" href="lesson.css">
+  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="atlas.css">
+  <link rel="stylesheet" href="foundations.css">
+  <link rel="stylesheet" href="sign-in.css">
+  <link rel="stylesheet" href="access.css">
+  <link rel="stylesheet" href="service.css">
+  <link rel="stylesheet" href="cookies.css">
+  <link rel="stylesheet" href="transport.css">
+  <link rel="stylesheet" href="identity-flow.css">
+  <link rel="stylesheet" href="session-notes.css">
+  <link rel="stylesheet" href="token-notes.css">
+  <link rel="stylesheet" href="observe.css">
+  <link rel="stylesheet" href="pkce.css">
+  <script defer src="glossary.js"></script>
+  <script defer src="identity-flow.js"></script>
+  <script defer src="session-notes.js"></script>
+  <script defer src="token-notes.js"></script>
+  <script defer src="observe.js"></script>
+  <script defer src="foundations.js"></script>
+  <script defer src="sign-in.js"></script>
+  <script defer src="pkce.js"></script>
+  <script defer src="access.js"></script>
+  <script defer src="cookies.js"></script>
+  <script defer src="transport.js"></script>
+  <script defer src="service.js"></script>
+  <script defer src="lesson.js"></script>
+  <script defer src="terms.js"></script>
+  <script defer src="syllabus.js"></script>
+  <script defer src="questions.js"></script>
+  <script defer src="atlas.js"></script>
+  <script defer src="resume.js"></script>
+  <script defer src="study.js"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div id="picker">
+        <button id="choose" type="button" aria-expanded="false" aria-controls="lesson-options">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13"/>
+          </svg>
+          <span>选课</span>
+        </button>
+        <nav id="lesson-options" hidden></nav>
+      </div>
+      <a class="brand" href="./" lang="en">
+        <svg viewBox="0 0 28 32" width="25" height="29" fill="currentColor" aria-hidden="true">
+          <path d="M1 1h26v21L14 31 1 22Z"/>
+          <path stroke="#cdf2b6" stroke-width="4" d="M10 7v11M18 7v15"/>
+        </svg>
+        <span>Security Explorer</span>
+      </a>
+      <nav class="nav-tabs" aria-label="学习视图">
+        <a data-view="graph" href="#graph">知识图谱</a>
+        <a data-view="projects" href="#projects">联系项目</a>
+        <a data-view="bank" href="#bank">面试题库</a>
+      </nav>
+      <button id="locale" type="button" aria-keyshortcuts="L" lang="en">English</button>
+    </div>
+  </header>
+  <main id="lesson-view"></main>
+  <main id="courses-view" hidden></main>
+  <main id="graph-view" hidden></main>
+  <main id="projects-view" hidden></main>
+  <main id="bank-view" hidden></main>
+  <noscript>请启用 JavaScript。 Please enable JavaScript.</noscript>
+</body>
+</html>

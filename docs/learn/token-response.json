@@ -1,0 +1,6 @@
+{
+  "id_token": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImV4YW1wbGUtb25seSJ9.eyJpc3MiOiJodHRwczovL2lzc3Vlci5pbnZhbGlkIiwic3ViIjoiZmljdGlvbmFsLXN1YmplY3QiLCJhdWQiOiJodHRwczovL2NsaWVudC5pbnZhbGlkIiwiaWF0IjoxNTc3ODM2ODAwLCJleHAiOjE1Nzc4MzcxMDB9.3ln9v7m2VN1yousoT7e05m1g5v7njKmy-j7dJumqKfu14gUAHT3PqFZiVTqWuCIEmtTLDZpsBnRQWKY_SgNzfQ",
+  "access_token": "NOT_A_REAL_ACCESS_TOKEN",
+  "token_type": "Bearer",
+  "expires_in": 0
+}

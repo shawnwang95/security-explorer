@@ -1,0 +1,197 @@
+.f-title { font-size: clamp(1.65rem, 3.2vw, 2.65rem); }
+.f-definitions { display: grid; grid-template-columns: .9fr 1.1fr; gap: 10px 28px; }
+.f-definitions strong { display: block; color: var(--pine); }
+.f-heading, .f-result { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; }
+.f-heading { justify-content: space-between; margin-bottom: 14px; }
+.f-heading small, .f-flow small { color: var(--muted); font-size: .84rem; }
+.f-flow {
+  --canvas: #f6f9f5;
+  --ok: #24704f;
+  --stop: #a34423;
+  --idle: #86998e;
+  display: grid;
+  grid-template-columns: 1fr 9% 1.25fr 9% 1.25fr 9% 1fr;
+  grid-template-rows: auto 32px auto;
+  align-items: center;
+  padding: 40px 3% 22px;
+  background: radial-gradient(#d8e4da .85px, transparent .95px) 0 0 / 16px 16px var(--canvas);
+  border-radius: 10px;
+  line-height: 1.35;
+  text-align: center;
+}
+.f-boundary {
+  grid-area: 1 / 3 / 4 / 6;
+  position: relative;
+  align-self: stretch;
+  margin: -23px -20px -12px;
+  border: 1.5px dashed #92ae9d;
+  border-radius: 13px;
+  pointer-events: none;
+}
+.f-boundary span {
+  position: absolute;
+  left: 15px;
+  top: 0;
+  transform: translateY(-50%);
+  background: var(--canvas);
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 600;
+  padding-inline: 6px;
+}
+.f-client { grid-area: 1 / 1; }
+.f-request { grid-area: 1 / 2; }
+.f-authn { grid-area: 1 / 3; }
+.f-identity { grid-area: 1 / 4; }
+.f-authz { grid-area: 1 / 5; }
+.f-access { grid-area: 1 / 6; }
+.f-resource { grid-area: 1 / 7; }
+.f-session-wire { grid-area: 2 / 3; }
+.f-permission-wire { grid-area: 2 / 5; }
+.f-session { grid-area: 3 / 3; }
+.f-permission { grid-area: 3 / 5; }
+.f-node, .f-switch {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  padding: 10px 4px;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 4px #153e3208;
+}
+.f-node svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.f-node[data-state=pass] { border-color: #84be99; background: #e9f6ea; color: var(--ok); }
+.f-node[data-state=fail] { border-color: #e2a686; background: #fff1e8; color: var(--stop); }
+.f-node[data-state=skip] { background: #f3f5f3; color: var(--muted); }
+.f-state { font-size: .82rem; font-weight: 650; }
+.f-wire { position: relative; margin: 0 5px; color: var(--ok); border-top: 2px solid; }
+.f-wire::after {
+  position: absolute;
+  content: "";
+  right: 0;
+  top: -5px;
+  border: 4px solid transparent;
+  border-left: 7px solid currentColor;
+  border-right: 0;
+}
+.f-input {
+  justify-self: center;
+  align-self: stretch;
+  margin: 4px 0;
+  border-top: 0;
+  border-left: 2px solid;
+}
+.f-input::after {
+  left: -5px;
+  top: 0;
+  right: auto;
+  border: 4px solid transparent;
+  border-bottom: 7px solid currentColor;
+  border-top: 0;
+}
+.f-wire[data-state=fail] { color: var(--stop); }
+.f-wire[data-state=skip] { color: var(--idle); border-style: none; border-top: 2px dashed; }
+.f-input[data-state=skip] { border-top: 0; border-left: 2px dashed; }
+.f-wire:not(.f-input)[data-state=fail]::after {
+  right: 0;
+  top: -8px;
+  height: 14px;
+  border: 0;
+  border-left: 2px solid currentColor;
+}
+.f-switch { cursor: pointer; align-self: stretch; touch-action: manipulation; }
+.f-switch:hover { border-color: var(--ok); }
+.f-setting { display: flex; align-items: center; gap: 7px; margin-top: 3px; font-size: .83rem; font-weight: 600; }
+.f-setting input {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 15px;
+  width: 37px;
+  height: 21px;
+  padding: 3px;
+  margin: 0;
+  color: white;
+  background: #73857e;
+  cursor: pointer;
+}
+.f-setting input::before { content: ""; display: block; width: 15px; height: 15px; border-radius: 50%; background: currentColor; }
+.f-setting input:checked { background: var(--ok); }
+.f-setting input:checked::before { transform: translateX(16px); }
+.f-result { border-radius: 9px; margin-top: 14px; padding: 11px 16px; background: var(--pale); color: var(--pine); font-size: .94rem; }
+.f-result[data-state=fail] { background: #fdf2e9; color: #81391f; }
+.f-result span { flex: 1 1 320px; }
+@media (prefers-reduced-motion: no-preference) {
+  .f-setting input::before { transition: transform .15s; }
+  .f-node, .f-result { transition: background-color .16s; }
+}
+@media (forced-colors: active) {
+  .f-setting input { appearance: auto; -webkit-appearance: auto; }
+  .f-setting input::before { display: none; }
+}
+@media (max-width: 760px) {
+  .f-definitions { grid-template-columns: 1fr; margin-bottom: 15px; }
+  .f-model { padding: 12px; }
+  .f-flow {
+    grid-template-columns: minmax(0,1fr) 11% minmax(0,1.1fr);
+    grid-template-rows: auto 39px auto 32px auto 39px auto;
+    padding: 12px 16px;
+  }
+  .f-boundary { grid-area: 3 / 1 / 6 / 4; margin: -15px -9px; }
+  .f-boundary span { right: 12px; left: auto; }
+  .f-request { grid-area: 2 / 1; }
+  .f-authn { grid-area: 3 / 1; }
+  .f-identity { grid-area: 4 / 1; }
+  .f-authz { grid-area: 5 / 1; }
+  .f-access { grid-area: 6 / 1; }
+  .f-resource { grid-area: 7 / 1; }
+  .f-session-wire { grid-area: 3 / 2; }
+  .f-permission-wire { grid-area: 5 / 2; }
+  .f-session { grid-area: 3 / 3; }
+  .f-permission { grid-area: 5 / 3; }
+  .f-node, .f-switch { font-size: .9rem; padding: 8px 3px; }
+  .f-flow small, .f-state, .f-setting { font-size: .78rem; }
+  .f-node svg { display: none; }
+  .f-wire:not(.f-input) {
+    align-self: stretch;
+    justify-self: center;
+    margin: 4px 0;
+    border-width: 0 0 0 2px;
+    border-left-style: solid;
+  }
+  .f-wire:not(.f-input)[data-state=skip] { border-left-style: dashed; }
+  .f-wire:not(.f-input)::after {
+    top: auto;
+    bottom: 0;
+    left: -5px;
+    border: 4px solid transparent;
+    border-top: 7px solid currentColor;
+    border-bottom: 0;
+  }
+  .f-wire:not(.f-input)[data-state=fail]::after {
+    top: auto;
+    left: -8px;
+    width: 14px;
+    height: 0;
+    border: 0;
+    border-bottom: 2px solid;
+  }
+  .f-wire.f-input {
+    align-self: center;
+    justify-self: stretch;
+    margin: 0 3px;
+    border-width: 2px 0 0;
+    border-top-style: solid;
+  }
+  .f-wire.f-input[data-state=skip] { border-top-style: dashed; }
+  .f-input::after {
+    top: -5px;
+    left: 0;
+    border: 4px solid transparent;
+    border-left: 0;
+    border-right: 7px solid currentColor;
+  }
+  .f-result { padding: 10px 12px; font-size: .89rem; }
+}

@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="通过身份同步、代理授权、密钥轮换和账号安全态势实验，检验数据平台的安全决策。">
   <title>Security Explorer</title>
+  <script>
+    // On Pages, open the guided lessons by default. Keep published lab links intact.
+    if (location.protocol === "https:" && (!location.hash || /^#(lesson|courses|graph|bank)(\/|$)/.test(location.hash))) {
+      location.replace("./learn/" + location.hash);
+    }
+  </script>
   <link rel="stylesheet" href="site.css?v=dd15482f68">
   <link rel="stylesheet" href="diagram.css">
   <link rel="stylesheet" href="briefing.css">
