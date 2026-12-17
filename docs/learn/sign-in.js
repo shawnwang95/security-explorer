@@ -17,14 +17,6 @@
       <h1>${t("为什么登录一次，<span>多个应用都能认出你？</span>","How can one sign-in work across multiple apps?")}</h1>
       <p class="lead">${t("<b><a href='#graph/sso'>SSO</a>（Single Sign-On，单点登录）</b>让多个应用复用一次 Authentication。关键在于它们都信任同一个 <b><a href='#graph/idp'>IdP</a>（Identity Provider，身份提供方）</b>，由它来验证用户身份。","<b>Single Sign-On (<a href='#graph/sso'>SSO</a>)</b> lets several apps reuse one authentication. They trust the same <b>Identity Provider (<a href='#graph/idp'>IdP</a>)</b> to verify the user’s identity.")}</p>
 
-      <nav class="tr-links" aria-label="${t("本课问题","Lesson questions")}">
-        <a href="#lesson/2/flow">2 &amp; 4　IdP / OIDC</a>
-        <a href="#lesson/2/session">1 &amp; 3　Session</a>
-        <a href="#lesson/2/tokens">6　Audience</a>
-        <a href="#lesson/2/refresh">5　${t("Token 续期","Token renewal")}</a>
-        <a href="#lesson/2/replay">7　${t("重放与伪造","Replay and forgery")}</a>
-        <a href="#lesson/2/observe">8　Chrome DevTools</a>
-      </nav>
       <div class="if-layout"></div>
       <div class="signin-questions">
         <details id="providers-section">
@@ -37,10 +29,23 @@
         </details>
         <details id="two-cookies-section">
           <summary><h2>${t("为什么浏览器里有 IdP Cookie 和 App Cookie？","Why does the browser hold an IdP cookie and an app cookie?")}</h2></summary>
-          <p>${t("图中有两个服务，各自保存一份 Session。浏览器用两枚不同的 Cookie，把请求关联到对应的登录记录。OIDC 没有规定 Cookie 的数量。","In this diagram two services each maintain a session. The browser uses a separate cookie to connect requests to each sign-in record. OIDC does not prescribe a cookie count.")}</p>
-          <p>${t("<b>IdP Cookie → IdP</b>　<a href='#lesson/2/flow/2'>第 2 步</a>，IdP 用它查找 SSO Session。如果记录有效且策略允许，你打开另一个应用时可以免去重复登录。","<b>IdP cookie → IdP</b>　In <a href='#lesson/2/flow/2'>step 2</a>, the IdP looks up its SSO session. A valid session can spare you another sign-in when you visit a second app, if policy permits.")}</p>
-          <p>${t("<b>App Cookie → App Backend</b>　第 3 步浏览器把 Authorization Code 带回应用，IdP Cookie 留在浏览器里。应用在<a href='#lesson/2/flow/5'>第 5 步</a>建立自己的 Session 并设置 App Cookie。第 6 步应用用它认出你，无需再问 IdP。","<b>App cookie → App Backend</b>　In step 3 the browser carries the authorization code back to the app and keeps the IdP cookie separate. In <a href='#lesson/2/flow/5'>step 5</a>, the app creates a session and sets its own cookie. In step 6, it recognizes you without asking the IdP again.")}</p>
-          <p>${t("本图假设每枚 Cookie 只发给设置它的主机。下面的实验只改变 IdP Session，观察已登录的应用和新打开的应用有什么区别。","Each <a href='https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie'>cookie</a> here is sent only to its issuing host. Change the IdP session below and compare an already signed-in app with a newly opened app.")}</p>
+          <p>${t("图中 IdP 和应用各自维护一份 Session。浏览器只把每枚 <a href='https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie'>Cookie</a> 发给设置它的主机。OIDC 没有规定 Cookie 的数量。","The IdP and the app each manage a session. In this example the browser sends each <a href='https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie'>cookie</a> only to its issuing host. OIDC does not prescribe a cookie count.")}</p>
+          <div class="sn-notes" data-reading>
+            <div class="sn-map">
+              <div class="sn-client">
+                <strong>IdP Session Cookie</strong>
+                <small>${t("浏览器保存一个随机的 Session ID。单看这个 ID 无法知道用户是谁。","The browser stores an opaque session ID. The random value does not encode the user’s identity.")}</small>
+              </div>
+              <span class="sn-wire"><span>${t("用 ID 查找","Look up by ID")}</span></span>
+              <div class="sn-record">
+                <strong>IdP Session</strong>
+                <small>${t("IdP 服务端保存的登录记录，包含用户、登录时间和到期时间。","The IdP stores the session record on its server, including the user, sign-in time and expiry.")}</small>
+              </div>
+            </div>
+          </div>
+          <p>${t("<b>过期的是哪一个？</b> Cookie 到期后，浏览器就不再发送它。图中选「Session 已过期」时，<a href='#lesson/2/flow/2'>第 2 步</a>浏览器仍会发送 Cookie，但 IdP 查到登录记录已失效。<a href='#lesson/2/flow/3'>第 3 步</a>重新登录成功后，IdP 创建新 Session，通过 Set-Cookie 写入新 ID。","<b>Which one expired?</b> The browser stops sending an expired cookie. With “Expired session” selected, the browser still sends the cookie in <a href='#lesson/2/flow/2'>step 2</a>, but the IdP finds an expired record. After you sign in again, the IdP creates a new session and sends its ID via Set-Cookie in <a href='#lesson/2/flow/3'>step 3</a>.")}</p>
+          <p>${t("<b>IdP 不可用时</b>，浏览器仍保留尚未到期的 Cookie。此时无法查询服务端记录，Session 是否有效仍然未知。","<b>During an IdP outage</b>, the browser keeps the unexpired cookie. The session’s status is unknown because the server cannot check the record.")}</p>
+          <p>${t("<b>App Cookie</b> 由应用在<a href='#lesson/2/flow/5'>第 5 步</a>建立自己的 Session 时设置。第 6 步应用用它认出你，无需再问 IdP。新应用能否通过 SSO 免去重复登录，取决于 IdP Session 和登录策略。","<b>The app sets its own cookie</b> when it creates a session in <a href='#lesson/2/flow/5'>step 5</a>. In step 6, it uses that cookie without contacting the IdP. A new app can use SSO to skip another sign-in if the IdP session is valid and policy permits.")}</p>
           <section class="surface signin">
             <b>${t("两个应用可以复用哪些登录状态？","Which sign-in state can two apps reuse?")}</b>
             <div class="signin-board">

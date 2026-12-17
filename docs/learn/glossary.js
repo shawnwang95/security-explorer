@@ -28,7 +28,7 @@
     JVM: "Java Virtual Machine", SDK: "Software Development Kit",
     gRPC: "gRPC Remote Procedure Calls", LLM: "Large Language Model", K8s: "Kubernetes",
     SELECT: "SQL command to read data", USAGE: "Privilege to use a warehouse, database or schema",
-    GET: "HTTP method to retrieve a resource", DB: "Database", HTTPS: "Hypertext Transfer Protocol Secure",
+    POST: "HTTP method for submitting data", GET: "HTTP method to retrieve a resource", DB: "Database", HTTPS: "Hypertext Transfer Protocol Secure",
     RFC: "Request for Comments", "Q&A": "Questions and Answers"
   };
   const pattern = new RegExp("\\b(" + Object.keys(names).join("|") + ")\\b", "g");

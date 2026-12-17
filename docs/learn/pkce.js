@@ -18,12 +18,14 @@
     module.exports={original,challenge,changed,s256,outcome};
     return;
   }
+  window.pkceExample = {original,challenge};
   const state={step:1,caller:"holder",modified:false};
   const link=(id,text)=>`<a href="#graph/${id}">${text}</a>`;
 
   // Matching geometry on both sides keeps the exchange and its extra check comparable.
   function diagram(pkce,t) {
     const id=pkce ? "bound" : "legacy";
+    const callerLabel=t("谁先用 Code 换 Token？两张图同步切换。","Who presents the code first? Changes both diagrams.");
     const node=(key,x,y,title,subtitle)=>`
       <div class="pc-node" data-node="${key}" style="left:${x}%;top:${y}%">
         <b>${title}</b><small>${subtitle}</small>
@@ -54,11 +56,18 @@
         ${node("auth",81.4,17.5,"Authorization","Endpoint")}
         ${node("browser",17.6,49.6,"Browser",t("接收跳转","Redirect"))}
         ${node("record",81.4,49.6,t("授权码记录","Code record"),pkce?"Code + challenge":t("无 challenge","No challenge"))}
-        ${node("caller",17.6,82,"","")}
+        <div class="pc-node" data-node="caller" style="left:17.6%;top:82%">
+          <b aria-hidden="true"></b><small aria-hidden="true"></small>
+          <select ${pkce ? "" : 'id="pc-caller"'} aria-label="${callerLabel}" title="${callerLabel}">
+            <option value="holder">${t("第三方 · 只有 Code","Third party · Code only")}</option>
+            <option value="client">${t("原应用 · 持有原 verifier","Original client · Original verifier")}</option>
+            <option value="other">${t("第三方 · 其他 verifier","Third party · Different verifier")}</option>
+          </select>
+        </div>
         ${node("token",81.4,82,"Token Endpoint","")}
         ${point(1,49.4,12.6,pkce?"+ challenge":t("授权请求","Request"))}
         <span class="pc-via">${t("经 Browser","via browser")}</span>
-        ${point(2,44.5,28.7,"Code")}
+        ${point(2,46.5,30,'<span class="pc-code-prefix">Authorization </span>Code')}
         <span class="pc-handoff"></span>
         ${point(3,49.4,72.6,"Code","pc-request")}
         ${point(4,49.4,92.2,"","pc-response")}
@@ -72,7 +81,8 @@
     const saved=[...main.querySelectorAll(".pc-lesson details[open]")].map(el=>el.id);
     const steps=[
       [t("发起授权","Start authorization"),t("启用 PKCE 后，Client 为本次授权生成随机的 code_verifier，并保留原值。它把计算出的 code_challenge 和方法 S256 放进授权请求，交给浏览器转发。","With PKCE, the client generates a random code_verifier for this request, keeps the original private and sends the derived code_challenge and the S256 method in the authorization request.")],
-      [t("签发授权码","Issue the code"),t("用户完成身份验证并授权后，Authorization Endpoint 通过浏览器跳转返回 Code。启用 PKCE 后，服务器把 Code 和本次的 challenge、S256 方法关联起来。此时服务器还没收到 verifier。","After authentication and authorization, the authorization endpoint returns a code via the browser. With PKCE, the server binds the code to the challenge and S256 method from this request. The verifier has not been sent yet.")],
+      [t("签发授权码","Issue the code"),t("用户登录并授权后，IdP 通过 Browser 回调向 Client 签发 Authorization Code（授权码）。这是短期有效的一次性字符串，Client 随后用它换 Token。仅在 PKCE 流程中，Client 在第 1 步生成 verifier 和 challenge，IdP 在第 2 步把 challenge 和 S256 方法绑定到 Code。",
+        "After the user signs in and grants access, the IdP sends the client an Authorization Code via the browser callback. The client exchanges this short-lived, single-use string for tokens. In the PKCE flow only, the client creates a verifier and challenge in step 1, and the IdP binds the challenge and S256 method to the code in step 2.")],
       [t("提交兑换请求","Present the code"),""],
       [t("检查并回应","Check and respond"),""]
     ];
@@ -84,16 +94,7 @@
         link("pkce","PKCE")+" (Proof Key for Code Exchange) ties code redemption to the client that started authorization. It sends a <code>code_challenge</code> up front and presents the original random <code>code_verifier</code> at the token endpoint."
       )}</p>
       <section id="flow-section" class="pc-comparison">
-        <div class="pc-setup" data-reading>
-          <label>${t("谁先用 Code 换 Token？","Who presents the code first?")}
-            <select id="pc-caller">
-              <option value="holder">${t("只拿到 Code 的第三方","Third party with only the code")}</option>
-              <option value="client">${t("发起这次授权的 Client","The original client")}</option>
-              <option value="other">${t("持有其他 verifier 的第三方","Third party with a different verifier")}</option>
-            </select>
-          </label>
-          <p class="note">${t("第 2 课的后端能验证自身身份。这里改用无法安全保管固定 Client Secret 的 Public Client。两次实验独立进行，假设 Code 有效、尚未使用，其他检查都通过。","In lesson 2 the backend could authenticate itself. Here a public client cannot safely keep a fixed client secret. Each run assumes a valid, unused code and all other checks passing.")}</p>
-        </div>
+        <p class="note pc-setup" data-reading>${t("这里的 Public Client 无法安全保管 Client Secret。两次实验独立进行，假设 Code 有效且未使用，其他检查都通过。","This public client cannot keep a client secret. Each independent run assumes a valid, unused code and all other checks passing.")}</p>
         <div class="pc-pair">${diagram(false,t)}${diagram(true,t)}</div>
         <div class="if-detail pc-reader" data-reading>
           <div class="if-step">
@@ -144,9 +145,13 @@
     </article>`;
     const $=s=>main.querySelector(s);
     for(const id of saved) $("#"+id).open=true;
-    const slider=$("#pc-step"), caller=$("#pc-caller"), edit=$("#pc-edit");
+    const slider=$("#pc-step"), callers=main.querySelectorAll("[data-node=caller] select"), edit=$("#pc-edit");
     const prev=$("[data-prev]"), next=$("[data-next]");
     const charts=main.querySelectorAll(".pc-panel");
+    for (const button of main.querySelectorAll('[data-point="2"]')) {
+      button.title=t("Authorization Code（授权码）","Authorization Code");
+      button.setAttribute("aria-label","2 · "+button.title);
+    }
     function draw() {
       const {step:n,caller:who}=state;
       const correct=who==="client", missing=who==="holder";
@@ -156,7 +161,7 @@
         missing:[t("拒绝兑换","Rejected"),t("这个 Code 已绑定 challenge。第三方交不出 code_verifier，服务器拒绝发放 Token。","The code is bound to a challenge. The third party cannot present the verifier, so the server refuses to issue a token.")],
         mismatch:[t("拒绝兑换","Rejected"),t("另一个 verifier 算出的值与 Code 绑定的 challenge 不匹配。服务器拒绝兑换。","The other verifier produces a different challenge. The server rejects the exchange.")]
       };
-      caller.value=who;
+      for(const caller of callers) caller.value=who;
       for(const chart of charts) {
         const pkce=chart.dataset.kind==="bound";
         const result=outcome(pkce,who);
@@ -191,10 +196,19 @@
         t("第三方拿到 Code 后，在启用 PKCE 的流程中提交另一个 verifier。原应用保留的随机值仍然没有泄露。","The third party has the code but supplies a different verifier in the PKCE flow. The original random value has not leaked.")) :
         n===4 ? (correct ? t("两次兑换都成功了。PKCE 还确认了兑换方持有这次授权对应的 verifier。","Both exchanges succeed. PKCE also verifies possession of this request’s original verifier.") :
         t("Code 只能用一次，但谁先拿它来兑换？启用 PKCE 后，服务器要求兑换方提交 verifier，并核对由它算出的 challenge。缺少 verifier 或计算结果不匹配，都会被拒绝。","A one-time code prevents reuse but cannot determine who gets there first. With PKCE the server also requires a matching verifier. It rejects a missing or mismatched one.")) : steps[n-1][1];
+      if (n===2) {
+        const sample=document.createElement("samp");
+        sample.textContent="/callback?code=ac_Z3pQ9s7V&state=st_U7mE2pXi";
+        explanation.append(t(" 回调示例 "," Example callback "),sample);
+      }
       window.annotateTerms(explanation);
     }
     function select(n) {state.step=n; draw();}
-    caller.onchange=()=>{state.caller=caller.value;select(1);};
+    for(const caller of callers) caller.onchange=()=>{
+      if (state.caller===caller.value) return;
+      state.caller=caller.value;
+      select(1);
+    };
     slider.oninput=()=>select(slider.valueAsNumber);
     prev.onclick=()=>select(state.step-1);
     next.onclick=()=>select(state.step+1);

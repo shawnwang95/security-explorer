@@ -17,6 +17,12 @@
 .signin-questions details > p { color:#39564a; margin:0 0 8px; }
 .signin-questions a { color:var(--accent); text-decoration:underline; text-decoration-color:#92b7a4; text-underline-offset:4px; }
 .signin-questions a abbr { cursor:pointer; }
+#two-cookies-section .sn-map { margin:12px 0; }
+#two-cookies-section .sn-record { text-align:center; }
+#two-cookies-section .sn-record small { display:block; color:var(--muted); font-size:.81rem; }
+@container (min-width:651px) {
+  #two-cookies-section .sn-map { grid-template-columns:1fr minmax(110px,.45fr) 1fr; }
+}
 .signin-board, .token-route {
   --wire:#347763;
   background:radial-gradient(#dae5de .85px, transparent .95px) 0 0 / 16px 16px #f6f9f6;

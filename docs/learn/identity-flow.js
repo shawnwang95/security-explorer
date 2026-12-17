@@ -51,19 +51,20 @@
     return;
   }
 
+  window.inspectLessonCookie = inspectCookie;
   function browserEvent(n, snapshot, t) {
     if (n===8 && snapshot.blocked) {
       return t("后端无法刷新 Access Token。浏览器仍保留两个 Cookie。","Token refresh failed on the backend. The browser keeps both cookies.");
     }
     if (snapshot.blocked) {
       return n===2
-        ? t("尝试向 IdP 发送已有的 Cookie。服务不可用，没有收到新 Cookie。","The browser tries to send the IdP cookie. No new cookie arrives during the outage.")
+        ? t("已发送原有的 IdP Session Cookie。IdP 不可用，Browser 保留旧值，未收到新的 IdP Session Cookie。服务端 Session 是否有效仍未知。","The browser sends the existing IdP session cookie. The IdP is unavailable, so the browser keeps the old cookie. No replacement arrives and the server session cannot be verified.")
         : t("新登录已中断。应用没有发回 Set-Cookie。","Sign-in is blocked. The app has not sent Set-Cookie.");
     }
     if (snapshot.written==="idp") {
       return snapshot.idp==="renewed"
-        ? t("IdP 在跳转响应中用 Set-Cookie 替换旧的 IdP Cookie。浏览器把 Code 单独带回应用。","The IdP replaces its cookie with Set-Cookie on the redirect. The browser carries the code separately to the app.")
-        : t("登录成功。IdP 在跳转响应中用 Set-Cookie 写入自己的 Cookie。应用只收到 Code 等回调参数。","The IdP sets its own cookie on the sign-in redirect. The app receives callback parameters such as the code.");
+        ? t("IdP 重新建立 Session，通过 Set-Cookie 替换旧的 IdP Session Cookie。浏览器把 Code 单独带回应用。","The IdP replaces its cookie with Set-Cookie on the redirect. The browser carries the code separately to the app.")
+        : t("登录成功。IdP 建立 Session，通过 Set-Cookie 写入 IdP Session Cookie。应用只收到 Code 等回调参数。","The IdP sets its own cookie on the sign-in redirect. The app receives callback parameters such as the code.");
     }
     if (snapshot.written==="app") return t("应用通过 Set-Cookie 写入 App Cookie。IdP Cookie 仍然保留。","The app sets its own cookie with Set-Cookie. The IdP cookie stays in place.");
     if (snapshot.sent==="app") return snapshot.existing
@@ -80,7 +81,7 @@
     return t("这一步只在服务端之间通信。浏览器没有收发 Cookie，存储的值不变。","Only servers communicate in this step. The browser sends and receives no cookies. Stored values stay the same.");
   }
 
-  const state = {step:1, status:"active", panelOpen:window.matchMedia("(min-width:1190px)").matches};
+  const state = {step:1, reached:1, field:null, status:"active", panelOpen:window.matchMedia("(min-width:1190px)").matches};
   const link = (id,label) => `<a href="#graph/${id}">${label}</a>`;
   // Shared wires are drawn once. Each route lists hops in message order.
   const paths = {
@@ -123,7 +124,7 @@
     ["app","api","resource"],["app","token"]
   ];
   window.renderIdentityFlow = (root,t,step) => {
-    if (Number.isInteger(step) && step>0 && step<hops.length) state.step=step;
+    if (Number.isInteger(step) && step>0 && step<hops.length) { state.step=state.reached=step; state.field=null; }
     const steps = [
       [t("请求登录","Start sign-in"),t("应用后端准备登录请求，Scope 中的 openid 表示要确认用户身份。为保护这次授权码交换，后端使用 PKCE，生成并保留随机的 code_verifier，用它算出 code_challenge。后端用 HTTP 302 响应把带有 code_challenge 的跳转地址交给浏览器。第 2 步浏览器再按这个地址访问 IdP。","The app backend requests authentication with the openid scope. To protect the code exchange with PKCE, it generates a random code_verifier, keeps it private and returns an HTTP 302 redirect with the derived code_challenge in the URL. In step 2 the browser follows that URL to the IdP.")],
       [t("确认身份与授权范围","Identity and scope"),""],
@@ -168,6 +169,7 @@
         </div>
         <div class="if-inspector-body" aria-live="polite" aria-atomic="true"></div>
         <div class="if-foot">
+          ${t("Browser 只保存 Session ID。用户身份、登录时间和过期时间都在对应服务端的 Session 中。","The browser holds only a session ID. Each server stores the user, sign-in time and expiry in its session.")}<br>
           <b>${t("教学样本","Teaching example")}</b> · Path=/ · SameSite=Lax<br>
           Secure · HttpOnly · ${t("仅限各自主机","Host only")}<br>
           <a href="#lesson/2/two-cookies">${t("为什么有两枚 Cookie？","Why two cookies?")}</a>
@@ -215,6 +217,7 @@
           </div>
           <p role="status"></p>
         </div>
+        <section id="network-section" data-reading></section>
       </section>`;
 
     const mode = root.querySelector("#if-mode");
@@ -227,6 +230,7 @@
     const panel=root.querySelector("#if-inspector");
     const rows=root.querySelectorAll("[data-cookie]");
     const content=panel.querySelector(".if-inspector-body");
+    const network=window.createNetworkPanel(root.querySelector("#network-section"),state,t,selectStep);
     let opener;
     function cookieCard(key) {
       const {name,host,maxAge,value,previous,written,sent,session}=inspectCookie(state.step,state.status,key);
@@ -235,14 +239,14 @@
         : sent ? (state.status==="outage" && key==="idp" ? t("尝试发送","Send attempted") : t("已发送 · 值不变","Sent · unchanged"))
         : value ? t("保留","Stored") : t("未设置","Not set");
       return `<section class="if-record" data-record="${key}" tabindex="-1" data-event="${written ? "write" : sent ? "send" : "idle"}">
-        <div class="if-record-head"><b>${owner} Cookie</b><span>${event}</span></div>
+        <div class="if-record-head"><b>${owner} Session Cookie</b><span>${event}</span></div>
         <dl>
           <div><dt>Host</dt><dd><code>${host}</code></dd></div>
           <div><dt>Name</dt><dd><code>${name}</code></dd></div>
           ${previous ? `<div class="if-old"><dt>${t("旧值","Old")}</dt><dd><s><code>${previous}</code></s></dd></div>` : ""}
           <div class="if-value" data-empty="${!value}"><dt>Value</dt><dd>${value ? `<code>${value}</code>` : "—"}</dd></div>
           <div><dt>Max-Age</dt><dd>${value ? maxAge+t(" 秒"," s") : "—"}</dd></div>
-          <div><dt>${owner} Session</dt><dd data-session="${session}">${sessionLabels[session]}</dd></div>
+          <div><dt>${owner} Session · ${t("服务端","Server")}</dt><dd data-session="${session}">${sessionLabels[session]}</dd></div>
         </dl>
       </section>`;
     }
@@ -338,8 +342,8 @@
       desc.textContent=blocked ? {
         2:t("新登录被阻断。即使之前在 IdP 登录过，当前也无法让它为新应用确认身份。切到第 6 步，对比已登录应用。","New sign-in is blocked. Even a previous IdP session cannot produce a new sign-in result during the outage. Compare step 6 for an existing app session."),
         3:t("IdP 无法完成登录，浏览器拿不到新的 Authorization Code。","The unavailable IdP cannot return a new authorization code."),
-        4:t("即使已经收到 Code，后端此时也无法从 IdP 换到 Token。","Even if a code arrived earlier, the backend cannot exchange it for tokens while the IdP is offline."),
-        5:t("新登录卡在前面的 Token 交换。已建立的本地 Session 仍由应用维护，不会因为 IdP 宕机而自动消失。","A new sign-in is blocked at token exchange. Existing sessions maintained by the app do not automatically disappear."),
+        4:t("第 2 步已经中断，后端没有拿到 Code，也没有发出换取 Token 的请求。","The flow stopped at step 2. There is no code, so the backend sends no token request."),
+        5:t("本次登录未能完成，应用不会写入新的 Session Cookie。已建立的本地 Session 仍由应用维护，不会因为 IdP 宕机而自动消失。","Sign-in stopped before an app session could be created. Existing sessions maintained by the app do not automatically disappear."),
         8:t("无法续期。过期的 Access Token 必须停止使用。应用可以保留本地 Session，等服务恢复后再重试。","Refresh is unavailable. An expired access token must no longer be used. The application can retain a valid local session and retry later.")
       }[n] : n===2 ? (state.status==="fresh"
           ? t("AuthN · 你是谁？首次登录时，IdP 需要先验证你的身份。","AuthN · Who are you? The IdP must authenticate you on this first visit.")
@@ -359,14 +363,17 @@
       root.querySelector(".if-detail").classList.toggle("if-down",blocked);
       window.annotateTerms(zone);
       window.annotateTerms(desc);
+      network.update();
     }
     function selectStep(n) {
+      if (n!==state.step) state.field=null;
       state.step=n;
+      state.reached=Math.max(state.reached,n);
       draw();
       const node = n===2 ? root.querySelector("[data-place=idp]") : labels[route.findIndex(([id])=>id===n)];
       if (board.scrollWidth>board.clientWidth) board.scrollLeft=node.offsetLeft-board.clientWidth/2;
     }
-    mode.onchange=e=>{state.status=e.target.value;selectStep(1);};
+    mode.onchange=e=>{state.status=e.target.value;state.reached=1;state.field=null;selectStep(1);};
     range.oninput=e=>selectStep(Number(e.target.value));
     prev.onclick=()=>selectStep(state.step-1);
     next.onclick=()=>selectStep(state.step+1);

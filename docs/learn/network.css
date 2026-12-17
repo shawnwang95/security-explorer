@@ -1,0 +1,59 @@
+/* The transcript shares the login diagram's container and step controls. */
+#network-section { border-top:1px solid var(--line); margin-top:18px; padding-top:14px; }
+#network-section [hidden] { display:none; }
+.nt-heading,.nt-current > div,.nt-path,.nt-match { display:flex; align-items:center; flex-wrap:wrap; gap:5px 12px; }
+.nt-heading { margin-bottom:10px; }
+.nt-heading h2 { font-size:1.08rem; }
+.nt-heading span,.nt-via,.nt-match span { color:var(--muted); font-size:.8rem; }
+.nt-layout { display:grid; grid-template-columns:clamp(202px,24cqw,239px) minmax(0,1fr); gap:16px; align-items:start; }
+.nt-list { display:grid; gap:3px; position:relative; }
+.nt-list button { display:grid; grid-template-columns:20px minmax(0,1fr) auto; align-items:center; gap:7px; padding:9px 7px; text-align:left; background:#f6f8f5; border-color:transparent; line-height:1.3; }
+.nt-list button:hover { background:#eef4ec; }
+.nt-list [aria-current=step] { background:#e3f2ea; border-color:#81b19c; color:#154533; }
+.nt-num { border:1px solid #cfdcd4; background:white; border-radius:50%; text-align:center; line-height:18px; font-size:.76rem; }
+.nt-list .nt-linked .nt-num { border-color:#64a182; color:#175e46; }
+.nt-list [aria-current=step] .nt-num { color:white; background:#1a5a44; border-color:#1a5a44; }
+.nt-list [data-side=blocked] { color:#697671; }
+.nt-endpoint b { display:block; white-space:nowrap; font:600 .79rem/1.45 ui-monospace,monospace; }
+.nt-endpoint small { display:block; color:var(--muted); font-size:.72rem; white-space:nowrap; margin-top:3px; }
+.nt-status { font-size:.74rem; font-weight:650; align-self:start; color:var(--accent); }
+.nt-status[data-code="302"] { color:#315b80; }
+.nt-status[data-code="503"] { color:#9a431e; }
+.nt-status[data-code="null"] { color:#697671; font-weight:400; font-size:.7rem; }
+.nt-current > div { justify-content:space-between; }
+.nt-current b { font-size:.94rem; }
+.nt-current span[data-side] { padding:2px 8px; border-radius:5px; background:var(--pale); font-size:.77rem; color:var(--pine); }
+.nt-current span[data-side=server] { background:#e7f0f7; color:#204f75; }
+.nt-current span[data-side=blocked] { background:#ffefe4; color:#913918; }
+.nt-current p,.nt-inspect p { margin:6px 0 0; font-size:.88rem; color:#37564a; line-height:1.6; }
+.nt-messages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-radius:9px; overflow:hidden; margin:10px 0; background:#15352f; color:#f0f6f2; }
+.nt-wire { padding:11px 13px 14px; min-width:0; }
+.nt-wire+.nt-wire,.nt-wait { border-left:1px solid #ffffff30; }
+.nt-wire > div { color:#b7daca; font-weight:600; font-size:.81rem; margin-bottom:7px; }
+.nt-wire pre { color:#ecf5f0; white-space:pre-wrap; margin:0; overflow-wrap:anywhere; font:500 clamp(11.6px,1.39cqw,13px)/1.62 ui-monospace,monospace; }
+.nt-wire pre b { color:#ffda9d; font-weight:550; }
+.nt-wire [data-nt-field] { background:transparent; color:#ddf9e7; padding:0; text-align:left; font:inherit; border:none; display:inline-block; max-width:100%; vertical-align:top; cursor:pointer; border-radius:3px; white-space:inherit; overflow-wrap:anywhere; }
+.nt-wire [data-nt-field] span { white-space:nowrap; color:#96dcce; text-decoration:underline dotted #79af9b; text-underline-offset:3px; }
+.nt-wire [data-nt-field][aria-pressed=true],.nt-wire [data-nt-field][aria-pressed=true] span { background:#ffdc93; color:#263120; text-decoration:none; }
+.nt-wire [data-nt-field]:focus-visible { outline:2px solid #fff; outline-offset:0; }
+.nt-wait { padding:13px; font-size:.84rem; color:#d0e4da; }
+.nt-inspect { padding:11px 14px; border-radius:8px; background:#f2f6f2; line-height:1.5; overflow-wrap:anywhere; }
+.nt-path { font-size:.85rem; }
+.nt-path strong { font-family:ui-monospace,monospace; color:var(--pine); }
+.nt-via { margin-top:3px; }
+.nt-match { margin-top:6px; padding-top:6px; border-top:1px solid #d7e3da; }
+.nt-match code { color:#1f4e39; font-size:.78rem; background:#fff0c7; border-radius:3px; padding:1px 4px; }
+@container (max-width:845px) {
+  .nt-layout { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .nt-list { display:flex; overflow-x:auto; padding:2px; scrollbar-width:thin; }
+  .nt-list button { min-width:205px; }
+  .nt-list button:focus-visible { outline-offset:-3px; }
+  .nt-wire pre { font-size:.8rem; }
+}
+@container (max-width:570px) {
+  .nt-messages { grid-template-columns:minmax(0,1fr); }
+  .nt-wire+.nt-wire,.nt-wait { border-left:0; border-top:1px solid #ffffff30; }
+  .nt-heading { gap:3px 10px; }
+  .nt-current b { font-size:.87rem; }
+  .nt-wire pre { font-size:.76rem; }
+}

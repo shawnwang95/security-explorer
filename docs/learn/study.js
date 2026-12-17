@@ -267,7 +267,7 @@
     document.title = title + " · Security Explorer";
     active = key;
     if (key==="lesson") {
-      lessons[chapter](pages.lesson[0],t,!language && end==="flow" ? Number(step) : undefined);
+      lessons[chapter](pages.lesson[0],t,!language && (end==="flow" || chapter===2 && end==="network") ? Number(step) : undefined);
       window.annotateTerms(pages.lesson[0]);
     }
     if (key==="courses") outline();
