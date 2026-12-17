@@ -81,7 +81,7 @@
     return t("这一步只在服务端之间通信。浏览器没有收发 Cookie，存储的值不变。","Only servers communicate in this step. The browser sends and receives no cookies. Stored values stay the same.");
   }
 
-  const state = {step:1, reached:1, field:null, status:"active", panelOpen:window.matchMedia("(min-width:1190px)").matches};
+  const state = {step:1, reached:1, field:null, status:"active", panelOpen:true, inspected:""};
   const link = (id,label) => `<a href="#graph/${id}">${label}</a>`;
   // Shared wires are drawn once. Each route lists hops in message order.
   const paths = {
@@ -132,7 +132,7 @@
       [t("后端换取 Token","Exchange the code"),t("后端通过 HTTPS 向 Token Endpoint 验明身份，提交 Authorization Code 和第 1 步保留的 code_verifier。服务器重新计算 code_challenge，与之前收到的值比对。这项检查叫 PKCE。\n通过所有检查后，后端收到 ID Token 和 Access Token，有时还会收到第 8 步用的 Refresh Token。","The backend authenticates to the token endpoint over HTTPS and sends the authorization code and the code_verifier from step 1. The server recomputes the code_challenge and compares it with the original. This is the PKCE check.\nAfter all checks pass, the backend receives an ID token, an access token and sometimes a refresh token for step 8.")],
       [t("建立应用 Session","Create a session"),t("应用验证 ID Token 的签名、Issuer、Audience、有效期和本次登录绑定信息。随后把登录状态保存在 Session Store，通过 Set-Cookie 给浏览器一个新的 Session ID。","The app validates the ID token’s signature, issuer, audience, expiry and binding to this sign-in. It stores the session and returns a fresh session ID to the browser via Set-Cookie.")],
       [t("已有 Session 的请求","Reuse an existing session"),t("浏览器把应用自己的 Cookie 发给应用。应用后端用其中的 Session ID 查自己的 Session Store。只要记录仍有效，处理本地请求就不必再访问 IdP。","The browser sends the app’s cookie. The backend looks up the session ID in its own store. A valid record can support local requests without contacting the IdP.")],
-      [t("调用 API","Call the API"),t("第 2 步决定应用能获得哪些 Scope。第 7 步的 AuthZ 判断能否对这个资源执行本次操作。\n这里假设 Access Token 是签名的 JWT。API 验证签名、有效期和 Audience，再检查 Scope 和资源本身的权限。即使 Token 有效，API 也可能拒绝请求。","Step 2 determined which scopes the app could get. At step 7, the API makes a separate authorization decision. Is this action allowed on this particular resource?\nHere the access token is a signed JWT. The API verifies its signature, expiry and audience, then checks the scopes and resource permissions. Even a valid token can lead to a denial.")],
+      [t("调用 API","Call the API"),t("IdP 在签发 Code 前决定授予哪些 Scope。第 7 步的 AuthZ 判断能否对这个资源执行本次操作。\n这里假设 Access Token 是签名的 JWT。API 验证签名、有效期和 Audience，再检查 Scope 和资源本身的权限。即使 Token 有效，API 也可能拒绝请求。","The IdP decided which scopes to grant before issuing the code. At step 7, the API makes a separate authorization decision. Is this action allowed on this particular resource?\nHere the access token is a signed JWT. The API verifies its signature, expiry and audience, then checks the scopes and resource permissions. Even a valid token can lead to a denial.")],
       [t("更新 Access Token","Renew access"),t("Access Token 即将或已经过期，后端仍需调用 API。若第 4 步拿到了 Refresh Token，后端可以用它向 Token Endpoint 申请新的 Access Token。这次无需再提交 Authorization Code 或 PKCE 的 code_verifier。若无法刷新，就要重新发起授权。","The app still needs the API as the access token expires. If it received a refresh token in step 4, it can present that credential at the token endpoint for a new access token. This grant does not use the authorization code or the PKCE code_verifier. Without refresh, the app needs a new authorization flow.")]
     ];
     const nodes = {
@@ -161,23 +161,10 @@
     };
     const idpText = t("身份提供方","Identity provider");
     root.innerHTML = `
-      <aside id="if-inspector" aria-label="${t("Cookie 详情","Cookie details")}" hidden>
-        <div class="if-inspector-head">
-          <b>Browser Cookies</b>
-          <span class="if-count"></span>
-          <button type="button" class="if-close" aria-label="${t("关闭 Cookie 详情","Close cookie details")}">×</button>
-        </div>
-        <div class="if-inspector-body" aria-live="polite" aria-atomic="true"></div>
-        <div class="if-foot">
-          ${t("Browser 只保存 Session ID。用户身份、登录时间和过期时间都在对应服务端的 Session 中。","The browser holds only a session ID. Each server stores the user, sign-in time and expiry in its session.")}<br>
-          <b>${t("教学样本","Teaching example")}</b> · Path=/ · SameSite=Lax<br>
-          Secure · HttpOnly · ${t("仅限各自主机","Host only")}<br>
-          <a href="#lesson/2/two-cookies">${t("为什么有两枚 Cookie？","Why two cookies?")}</a>
-        </div>
-      </aside>
       <section id="flow-section" class="surface" data-reading>
         <div class="if-head" data-reading>
           <h2>${t("OAuth 2.0 和 OIDC 在一次登录中如何配合？","How do OAuth 2.0 and OIDC work together?")}</h2>
+          <button type="button" class="si-open" hidden aria-controls="if-inspector">State Inspector</button>
           <label><span>${t("IdP 初始状态","Initial IdP state")}</span><select id="if-mode">
             <option value="fresh">${t("首次登录","First sign-in")}</option>
             <option value="active">${t("已有有效 Session","Active session")}</option>
@@ -198,8 +185,12 @@
                 <path d="M-3 -3L3 3M-3 3L3 -3" stroke="white" stroke-width="2"/>
               </g>
             </svg>
-            ${Object.entries(nodes).map(([key,[label,...lines]])=>`<div data-place="${key}" style="${abs(...coords[key])}">
-              <b>${label}</b>${key==="browser" ? cookieRows : ""}${lines.map(line=>`<small>${line}</small>`).join("")}</div>`).join("")}
+            ${Object.entries(nodes).map(([key,[label,...lines]])=>{
+              const pos=`data-place="${key}" style="${abs(...coords[key])}"`;
+              const control=`type="button" data-inspect="${key}" aria-controls="if-inspector" aria-label="${t("查看","Inspect")} ${label} ${t("状态","state")}"`;
+              if(key==="browser") return `<div ${pos}><button class="si-browser" ${control}>Browser</button>${cookieRows}</div>`;
+              return `<button ${pos} ${control}><b>${label}</b>${lines.map(line=>`<small>${line}</small>`).join("")}</button>`;
+            }).join("")}
             ${route.map(([,x,y])=>`<button type="button" data-jump style="${abs(x,y)}"></button>`).join("")}
           </div>
         </div>
@@ -217,8 +208,9 @@
           </div>
           <p role="status"></p>
         </div>
-        <section id="network-section" data-reading></section>
-      </section>`;
+      </section>
+      <aside id="if-inspector" aria-label="State Inspector" tabindex="-1" hidden></aside>
+      <section id="network-section" class="surface" data-reading></section>`;
 
     const mode = root.querySelector("#if-mode");
     const range = root.querySelector(".if-step input");
@@ -227,57 +219,9 @@
     const zone = root.querySelector(".if-zone");
     const board = root.querySelector(".if-window");
     const labels = root.querySelectorAll("[data-jump]");
-    const panel=root.querySelector("#if-inspector");
     const rows=root.querySelectorAll("[data-cookie]");
-    const content=panel.querySelector(".if-inspector-body");
+    const inspector=window.createFlowInspector(root,state,t,nodes,sessionLabels);
     const network=window.createNetworkPanel(root.querySelector("#network-section"),state,t,selectStep);
-    let opener;
-    function cookieCard(key) {
-      const {name,host,maxAge,value,previous,written,sent,session}=inspectCookie(state.step,state.status,key);
-      const owner=key==="idp" ? "IdP" : "App";
-      const event=written ? (previous ? t("已替换","Replaced") : t("新写入","Set-Cookie"))
-        : sent ? (state.status==="outage" && key==="idp" ? t("尝试发送","Send attempted") : t("已发送 · 值不变","Sent · unchanged"))
-        : value ? t("保留","Stored") : t("未设置","Not set");
-      return `<section class="if-record" data-record="${key}" tabindex="-1" data-event="${written ? "write" : sent ? "send" : "idle"}">
-        <div class="if-record-head"><b>${owner} Session Cookie</b><span>${event}</span></div>
-        <dl>
-          <div><dt>Host</dt><dd><code>${host}</code></dd></div>
-          <div><dt>Name</dt><dd><code>${name}</code></dd></div>
-          ${previous ? `<div class="if-old"><dt>${t("旧值","Old")}</dt><dd><s><code>${previous}</code></s></dd></div>` : ""}
-          <div class="if-value" data-empty="${!value}"><dt>Value</dt><dd>${value ? `<code>${value}</code>` : "—"}</dd></div>
-          <div><dt>Max-Age</dt><dd>${value ? maxAge+t(" 秒"," s") : "—"}</dd></div>
-          <div><dt>${owner} Session · ${t("服务端","Server")}</dt><dd data-session="${session}">${sessionLabels[session]}</dd></div>
-        </dl>
-      </section>`;
-    }
-    function showCookies() {
-      panel.hidden=!state.panelOpen;
-      for (const row of rows) row.setAttribute("aria-expanded",String(state.panelOpen));
-      if (!state.panelOpen) return;
-      panel.querySelector(".if-count").textContent=state.step+" / "+steps.length;
-      content.innerHTML=cookieCard("idp")+cookieCard("app");
-      window.annotateTerms(content);
-    }
-    function closeCookies() {
-      state.panelOpen=false;
-      showCookies();
-      if (opener?.getClientRects().length) opener.focus({preventScroll:true});
-    }
-    for (const row of rows) row.onclick=()=>{
-      opener=row;
-      state.panelOpen=true;
-      showCookies();
-      const record=panel.querySelector('[data-record="'+row.dataset.cookie+'"]');
-      record.focus({preventScroll:true});
-      if (record.getBoundingClientRect().bottom>innerHeight || record.getBoundingClientRect().top<70) {
-        record.scrollIntoView({block:"center"});
-      }
-    };
-    panel.querySelector(".if-close").onclick=closeCookies;
-    root.onkeydown=e=>{
-      if (e.key==="Escape" && !panel.hidden) closeCookies();
-    };
-    panel.restoreOpen=open=>{ state.panelOpen=open; showCookies(); };
     mode.value=state.status;
     function draw() {
       const n=state.step;
@@ -298,9 +242,7 @@
       verifier.hidden=n>4;
       verifier.textContent=n>4 ? "" : n===1 ? t("生成并保留 code_verifier","Create & keep code_verifier")
         : n===4 && !blocked ? t("提交 code_verifier","Send code_verifier") : t("保留 code_verifier","Keep code_verifier");
-      const store=root.querySelector("[data-place=store] small");
-      store.textContent="App Session · "+sessionLabels[snapshot.appSession];
-      showCookies();
+      inspector.draw();
       for (const row of rows) {
         const key=row.dataset.cookie;
         const absent=snapshot[key]==="absent";

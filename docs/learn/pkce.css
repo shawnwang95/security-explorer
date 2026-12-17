@@ -87,6 +87,17 @@
 .pc-values mark { background:#ffdf93; color:#3c2f12; outline:1px solid #ffdf93; }
 .pc-result { background:#e8f4e8; border-radius:7px; color:var(--pine); font-size:.94rem; margin-top:16px; padding:10px 14px; }
 .pc-result[data-match=false] { color:#8b381a; background:#fff0e5; }
+.pc-math { margin-top:14px; font-size:.91rem; line-height:1.55; }
+.pc-math summary { cursor:pointer; color:var(--accent); font-weight:650; }
+.pc-math p { margin-top:8px; }
+.pc-bits { max-width:31rem; margin-top:10px; container-type:inline-size; }
+.pc-bits > div { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:4px; margin-top:4px; }
+.pc-bits samp {
+  text-align:center; border-radius:5px; padding:5px 0; background:#e6f2e9;
+  font:500 clamp(.65rem,4.4cqw,.9rem)/1.6 ui-monospace,monospace; color:var(--pine);
+}
+.pc-bits > div:first-child samp { background:#f1f4f1; }
+.pc-bits b { color:var(--accent); font-weight:800; }
 @media (max-width:875px) {
   .pc-pair,.pc-values { grid-template-columns:minmax(0,1fr); }
   .pc-panel { width:min(100%,590px); margin-inline:auto; }

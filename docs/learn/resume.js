@@ -15,7 +15,7 @@
     const sample = !!root.querySelector(".ob-output:not([hidden])");
     const inspector=root.querySelector("#if-inspector");
     const network=root.querySelector("#network-section")?.snapshot?.();
-    const snapshot = {network, hash:location.hash, y:window.scrollY, controls, pan, sample, cookiesOpen:inspector && !inspector.hidden};
+    const snapshot = {network, hash:location.hash, y:window.scrollY, controls, pan, sample, cookiesOpen:inspector && !inspector.hidden, inspected:inspector?.dataset.view};
     try { sessionStorage.setItem(key, JSON.stringify(snapshot)); } catch {}
   }
   window.addEventListener("pagehide", save);
@@ -56,7 +56,7 @@
       for (const el of root.querySelectorAll(group)) restoreField(el,saved.controls[el.id || el.name]);
     }
     if (saved.network) root.querySelector("#network-section")?.restore?.(saved.network);
-    if (typeof saved.cookiesOpen==="boolean") root.querySelector("#if-inspector")?.restoreOpen(saved.cookiesOpen);
+    if (typeof saved.cookiesOpen==="boolean") root.querySelector("#if-inspector")?.restoreOpen(saved.cookiesOpen,saved.inspected);
     for (const el of root.querySelectorAll("[data-pan]")) {
       const left=saved.pan?.[el.dataset.pan];
       if (Number.isFinite(left)) el.scrollLeft=left;

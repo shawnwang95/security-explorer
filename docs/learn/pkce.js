@@ -8,6 +8,12 @@
     const hash = await globalThis.crypto.subtle.digest("SHA-256", bytes);
     return btoa(String.fromCharCode(...new Uint8Array(hash))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
   }
+  // The first three digest bytes of the fixed, unmodified teaching verifier.
+  const prefixBytes=[0xe5,0x35,0xc3].map(n=>n.toString(2).padStart(8,"0"));
+  const prefixGroups=prefixBytes.join("").match(/.{6}/g).map(bits=>{
+    const index=parseInt(bits,2);
+    return {bits,index,char:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"[index]};
+  });
   // Independent runs of a public-client flow, with all ordinary code checks passing.
   function outcome(pkce, caller) {
     if (!pkce) return caller==="client" ? "issued" : "exposed";
@@ -15,7 +21,7 @@
     return caller==="other" ? "mismatch" : "missing";
   }
   if (typeof module!=="undefined" && module.exports) {
-    module.exports={original,challenge,changed,s256,outcome};
+    module.exports={original,challenge,changed,s256,outcome,prefixBytes,prefixGroups};
     return;
   }
   window.pkceExample = {original,challenge};
@@ -126,6 +132,15 @@
           </div>
         </div>
         <p class="pc-result" role="status"></p>
+        <details id="math-section" class="pc-math" data-reading>
+          <summary>${t("算个例子 · challenge 开头的 5TXD 是怎么算出来的？","Worked example · Why does the challenge start with 5TXD?")}</summary>
+          <p>${t("用原始 verifier 计算 SHA-256。取结果的前 3 个字节，把同样的 24 位从每 8 位一组改成每 6 位一组。","Hash the original verifier with SHA-256. Take the first 3 bytes and regroup the same 24 bits from three groups of 8 into four groups of 6.")}</p>
+          <div class="pc-bits">
+            <div>${prefixBytes.map(byte=>`<samp>${byte}</samp>`).join("")}</div>
+            <div>${prefixGroups.map(({bits,index,char})=>`<samp>${bits}<br>${index} → <b>${char}</b></samp>`).join("")}</div>
+          </div>
+          <p>${t("第一组 111001₂ = 32 + 16 + 8 + 1 = 57。Base64url 用索引 0–51 表示 A–Z 和 a–z，数字从 52 开始，所以 57 对应字符 5。完整的 32 字节编码后去掉填充，得到 43 个字符。","The first group is 111001₂ = 32 + 16 + 8 + 1 = 57. Base64url assigns indices 0–51 to A–Z and a–z. Digits start at 52, so 57 gives the character 5. All 32 bytes encode to 43 characters without padding.")}</p>
+        </details>
       </section>
       <div class="signin-questions">
         <details id="pc-terms"><summary><h2>${t("Code、code_verifier 和 code_challenge 分别由谁生成？","Who creates the code, verifier and challenge?")}</h2></summary>

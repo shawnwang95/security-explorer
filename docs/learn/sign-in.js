@@ -21,7 +21,47 @@
       <div class="signin-questions">
         <details id="providers-section">
           <summary><h2>${t("常见的 IdP 有哪些？","Which identity providers are common?")}</h2></summary>
-          <p><a href="https://developer.okta.com/docs/concepts/oauth-openid/">Okta</a> · <a href="https://learn.microsoft.com/en-us/entra/identity-platform/id-tokens">Microsoft Entra ID</a> · <a href="https://developers.google.com/identity/openid-connect/openid-connect">Google</a> · <a href="https://www.keycloak.org/">Keycloak</a></p>
+          <p>${t("应用信任 IdP，由它确认谁完成了登录。以下按常见用途分组，同一产品可以用于多个场景。","An IdP is the service an app trusts to confirm who signed in. These examples are grouped by common use. Some products fit more than one group.")}</p>
+          <dl>
+            <div>
+              <dt>${t("企业员工 SSO","Workforce SSO")}</dt>
+              <dd>
+                <a href="https://developer.okta.com/docs/concepts/oauth-openid/">Okta</a>
+                <a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/what-is-single-sign-on">Microsoft Entra ID</a>
+                <a href="https://docs.pingidentity.com/pingone/introduction_to_pingone/p1_introduction.html">PingOne</a>
+                <a href="https://developers.onelogin.com/docs/saml/app-catalog/">OneLogin</a>
+                <a href="https://docs.cloud.google.com/docs/authentication/use-cases">Google Workspace / Cloud Identity</a>
+              </dd>
+            </div>
+            <div>
+              <dt>${t("客户账号登录","Customer sign-in")}</dt>
+              <dd>
+                <a href="https://auth0.com/docs/get-started/auth0-overview">Auth0</a>
+                <a href="https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html">Amazon Cognito user pools</a>
+              </dd>
+            </div>
+            <div>
+              <dt>${t("用个人账号登录","Social sign-in")}</dt>
+              <dd>
+                <a href="https://developers.google.com/identity/gsi/web/guides/overview">Sign in with Google</a>
+                <a href="https://developer.apple.com/documentation/signinwithapple/authenticating-users-with-sign-in-with-apple">Sign in with Apple</a>
+              </dd>
+            </div>
+            <div>
+              <dt>${t("自行部署的 IdP","Self-hosted options")}</dt>
+              <dd>
+                <a href="https://www.keycloak.org/securing-apps/oidc-layers">Keycloak</a>
+                <a href="https://docs.pingidentity.com/solution-guides/workforce_use_cases/htg_config_saml_app.html">PingFederate</a>
+                <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/ad-fs-overview" title="Active Directory Federation Services">Active Directory Federation Services (AD FS)</a>
+              </dd>
+            </div>
+          </dl>
+        </details>
+        <details class="protocols" id="signin-protocols">
+          <summary><h2>${t("OIDC、OAuth、SAML、JWT 有什么关系？","How do OIDC, OAuth, SAML and JWT fit together?")}</h2></summary>
+          <p>${t("<a href='#graph/oidc/oauth'>OIDC</a> 在 OAuth 2.0 上增加身份验证，用 ID Token 传递登录结果。<a href='#graph/oauth/token'>OAuth 2.0</a> 定义 Client 如何获得 Access Token 来访问资源。","<a href='#graph/oidc/oauth'>OIDC</a> adds authentication to OAuth 2.0 and communicates the result through an ID token. <a href='#graph/oauth/token'>OAuth 2.0</a> defines how clients obtain access tokens to use resources.")}</p>
+          <p>${t("<a href='#graph/saml/sso'>SAML</a> 是另一种实现 SSO 的协议。IdP 可以用带签名的 Assertion（身份声明）传递认证结果。","<a href='#graph/saml/sso'>SAML</a> can also enable SSO. The IdP can communicate authentication using a signed assertion.")}</p>
+          <p>${t("<a href='#graph/jwt'>JWT</a> 是一种 Token 格式。ID Token 使用 JWT，Access Token 也可以采用其他格式。仅看到 JWT 格式无法判断它的用途。","<a href='#graph/jwt'>JWT</a> is a token format. ID tokens use JWT. Access tokens can also use other formats. The format alone does not tell you a token’s purpose.")}</p>
         </details>
         <details id="outage-section">
           <summary><h2>${t("IdP 不可用时，哪些请求还能工作？","What can keep working during an IdP outage?")}</h2></summary>
@@ -74,11 +114,6 @@
           </section>
         </details>
         <div id="session-notes"></div>
-        <details id="pkce-section">
-          <summary><h2>${t("PKCE 中的 code_challenge 是什么？","What is the code_challenge in PKCE?")}</h2></summary>
-          <p>${t("code_challenge 是应用提前交给授权服务器的校验值。第 4 步，服务器用它检查来换 Token 的应用是否持有第 1 步生成的随机值。","The code_challenge is a value the app sends in advance. In step 4 the authorization server uses it to check that the app exchanging the code holds the original random value from step 1.")}</p>
-          <p><a href="#lesson/2.1">${t("第 2.1 课 · 对比启用 PKCE 前后的流程","Lesson 2.1 · Compare the flows with and without PKCE")} ↗</a></p>
-        </details>
         <details class="signin tokens" id="tokens-section">
           <summary><h2>${t("ID Token 和 Access Token 分别给谁？","Who should receive each token?")}</h2></summary>
           <p>${t("<b>Auth Token</b> 是对身份验证或访问凭据的笼统称呼。只听到这个名字，还得问它的用途和 <b>Audience</b>（预期接收方）。","<b>Auth token</b> is an informal term for an authentication or access credential. Ask about its purpose and its <b>audience</b>, the intended recipient.")}</p>
@@ -97,12 +132,6 @@
             <div id="token-result" class="signin-result" role="status"></div>
             <p class="note">${t("只比较用途和接收方。假设两个 Token 都由受信任的系统签发、仍在有效期内，Access Token 专门签发给这个 API。","This isolates purpose and audience. Both tokens are current and from a trusted issuer. The access token targets this API.")}</p>
           </div>
-        </details>
-        <details class="protocols" id="signin-protocols">
-          <summary><h2>${t("OIDC、OAuth、SAML、JWT 有什么关系？","How do OIDC, OAuth, SAML and JWT fit together?")}</h2></summary>
-          <p>${t("<a href='#graph/oidc/oauth'>OIDC</a> 在 OAuth 2.0 上增加身份验证，用 ID Token 传递登录结果。<a href='#graph/oauth/token'>OAuth 2.0</a> 定义 Client 如何获得 Access Token 来访问资源。","<a href='#graph/oidc/oauth'>OIDC</a> adds authentication to OAuth 2.0 and communicates the result through an ID token. <a href='#graph/oauth/token'>OAuth 2.0</a> defines how clients obtain access tokens to use resources.")}</p>
-          <p>${t("<a href='#graph/saml/sso'>SAML</a> 是另一种实现 SSO 的协议。IdP 可以用带签名的 Assertion（身份声明）传递认证结果。","<a href='#graph/saml/sso'>SAML</a> can also enable SSO. The IdP can communicate authentication using a signed assertion.")}</p>
-          <p>${t("<a href='#graph/jwt'>JWT</a> 是一种 Token 格式。ID Token 使用 JWT，Access Token 也可以采用其他格式。仅看到 JWT 格式无法判断它的用途。","<a href='#graph/jwt'>JWT</a> is a token format. ID tokens use JWT. Access tokens can also use other formats. The format alone does not tell you a token’s purpose.")}</p>
         </details>
         <div id="token-notes"></div>
         <details id="observe-section"></details>

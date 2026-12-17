@@ -20,14 +20,16 @@
     const app=inspect(6,mode,"app");
     const callback="https://"+app.host+"/callback";
     const state="st_U7mE2pXi", code="ac_Z3pQ9s7V";
-    const authParams=form({
+    // The inspector uses these same objects as the simulated wire messages.
+    const authParams={
       client_id:"demo-app",response_type:"code",redirect_uri:callback,
       scope:"openid data.read",state,nonce:"n_H7q1P8Km",
       code_challenge:pair.challenge,code_challenge_method:"S256"
-    });
-    const authURL="/authorize?"+authParams;
+    };
+    const authURL="/authorize?"+form(authParams);
     const loginRedirect=redirect("https://"+idp.host+authURL);
-    const returnQuery=form({code,state});
+    const returnParams={code,state};
+    const returnQuery=form(returnParams);
     const callbackRedirect=redirect(callback+"?"+returnQuery,afterLogin.written ? afterLogin : null);
     const get=(path,host,header)=>`GET ${path} HTTP/1.1\r\nHost: ${host}`+(header ? "\r\n"+header : "");
     const tokenPost=params=>[
@@ -45,17 +47,19 @@
       steps.push({step,side,from,to,method,path,status,request,response,...more});
     }
     add("browser","Browser","App Backend","GET","/login",302,
-      get("/login",app.host),loginRedirect);
+      get("/login",app.host),loginRedirect,{params:authParams});
     add("browser","Browser","IdP","GET","/authorize",outage ? 503 : active ? 302 : 200,
       authorize,outage ? unavailable : active ? callbackRedirect :
-        "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n<title>Sign in</title>…");
+        "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n<title>Sign in</title>…",
+      {params:authParams,issued:active ? returnParams : null});
     // The login form interaction is omitted. The /callback request finishes at step 5.
     if (!outage) {
+      const exchange={grant_type:"authorization_code",code,redirect_uri:callback,code_verifier:pair.original};
+      const tokens={token_type:"Bearer",expires_in:900,id_token:"demo.identity.signature",access_token:access,refresh_token:refresh};
       add("browser","Browser","App Backend","GET","/callback",null,call,"",
-        {redirect:callbackRedirect,completesAt:5});
+        {redirect:callbackRedirect,completesAt:5,params:returnParams});
       add("server","App Backend","IdP","POST","/token",200,
-        tokenPost({grant_type:"authorization_code",code,redirect_uri:callback,code_verifier:pair.original}),
-        json({token_type:"Bearer",expires_in:900,id_token:"demo.identity.signature",access_token:access,refresh_token:refresh}));
+        tokenPost(exchange),json(tokens),{form:exchange,json:tokens});
       add("browser","App Backend","Browser","↳","/callback",302,call,redirect("/",app),{replyTo:3});
     } else {
       // A single outage starting at /authorize cannot produce a code, exchange or new app session.
@@ -68,10 +72,11 @@
       get("/data",app.host,"Cookie: "+cookie(app)),"",{completesAt:7});
     add("server","App Backend","Resource API","GET","/data",200,
       get("/data","api.example.test","Authorization: Bearer "+access),json(data),
-      {browserResponse:json(data)});
+      {browserResponse:json(data),bearer:access,json:data});
+    const renewal={grant_type:"refresh_token",refresh_token:refresh};
+    const renewed=outage ? null : {token_type:"Bearer",expires_in:900,access_token:"demo.access.v2"};
     add("server","App Backend","IdP","POST","/token",outage ? 503 : 200,
-      tokenPost({grant_type:"refresh_token",refresh_token:refresh}),
-      outage ? unavailable : json({token_type:"Bearer",expires_in:900,access_token:"demo.access.v2"}));
+      tokenPost(renewal),outage ? unavailable : json(renewed),{form:renewal,json:renewed});
     return steps;
   }
   if (node) module.exports={traceFor};
